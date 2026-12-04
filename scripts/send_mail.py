@@ -87,10 +87,11 @@ def main():
 <p style="color:#64748b;font-size:12px">YDS Coach · {e(site)}</p></div>"""
     text = f"{intro}\n\nGün {n}: {info['topic']}\n{link}\n"
 
-    user = os.environ.get("MAIL_USER", "")
-    to = os.environ.get("MAIL_TO") or user
+    user = os.environ.get("MAIL_USER", "").strip()
+    sender = user if "@" in user else f"{user}@yandex.com"
+    to = (os.environ.get("MAIL_TO") or "").strip() or sender
     if not dry and (not user or not os.environ.get("MAIL_PASS")):
-        sys.exit("MAIL_USER ve YANDEX_PASS secret'ları tanımlı olmalı.")
+        sys.exit("MAIL_USER ve MAIL_PASS secret'ları tanımlı olmalı.")
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
     msg["From"] = f"YDS Coach <{sender}>"
