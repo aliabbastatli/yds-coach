@@ -36,9 +36,9 @@
     const pref = themePref();
     const t = pref === 'light' || pref === 'dark' ? pref : (mq.matches ? 'dark' : 'light');
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#172554' : '#1d4ed8');
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#15171c' : '#f6f7f9');
     const b = document.getElementById('themeBtn');
-    if (b) { b.textContent = t === 'dark' ? '☀' : '☾'; b.setAttribute('aria-label', t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'); }
+    if (b) { b.innerHTML = t === 'dark' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>'; b.setAttribute('aria-label', t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'); }
   }
   function setTheme(pref) { pref === 'system' ? ls.del(THEME_KEY) : ls.set(THEME_KEY, pref); applyTheme(); }
   mq.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme(); });
@@ -224,47 +224,66 @@
   }
 
   // ---------- views ----------
+  const LETTERS = 'ABCDE';
+  function phaseName(ph) { return ph.replace(/^\d\s*·\s*/, ''); }
+
   function viewHome() {
     const n = todayDayNo();
     const before = daysBetween(PLAN.start, todayISO()) < 0;
-    const examLeft = daysBetween(todayISO(), PLAN.exam);
+    const examLeft = Math.max(daysBetween(todayISO(), PLAN.exam), 0);
+    const total = PLAN.days.length;
+    const pct = Math.round((doneCount() / total) * 100);
     $app.innerHTML = `
-      ${before ? `<div class="warn">Program ${fmtDate(PLAN.start)} günü başlıyor.</div>` : ''}
-      <div class="stats" style="margin-top:8px">
-        <div class="stat"><b>${doneCount()}</b><span>tamamlanan gün</span></div>
-        <div class="stat"><b>${streak()}</b><span>seri (gün)</span></div>
-        <div class="stat"><b>${Math.max(examLeft, 0)}</b><span>sınava gün</span></div>
-      </div>
-      ${missedCount() ? `<p class="warn" style="margin-top:10px">${missedCount()} geçmiş gün tamamlanmamış. Plan sayfasından kırmızı günlere bakabilirsin.</p>` : ''}
-      ${dayCard(n, true)}`;
+      ${before ? `<p class="notice">Program ${fmtDate(PLAN.start)} günü başlıyor.</p>` : ''}
+      <section class="hero">
+        <div class="hero-day"><span class="hero-label">Gün</span><span class="hero-num">${n}</span><span class="hero-of">/ ${total}</span></div>
+        <dl class="hero-facts">
+          <div><dt>Sınava</dt><dd>${examLeft} gün</dd></div>
+          <div><dt>Seri</dt><dd>${streak()} gün</dd></div>
+          <div><dt>Biten gün</dt><dd>${doneCount()}</dd></div>
+        </dl>
+        <div class="meter" role="img" aria-label="Programın yüzde ${pct}'i tamamlandı"><span style="width:${pct}%"></span></div>
+      </section>
+      ${missedCount() ? `<p class="notice"><a href="#/plan">${missedCount()} geçmiş gün yarım kaldı</a>, plandaki pembe halkalar onlar.</p>` : ''}
+      ${dayCard(n)}`;
     bindDayCard(n);
   }
 
-  function dayCard(n, hero = false) {
+  function dayCard(n) {
     const info = dayInfo(n);
     const p = progress.days[n] || { scores: {} };
     const tasks = tasksFor(n);
-    const tlist = tasks.map(t => {
+    const tlist = tasks.map((t, i) => {
       const s = p.scores?.[t.type];
-      return `<a class="task ${s ? 'ok' : ''}" href="#/quiz/${n}/${t.type}">
-        <div><div class="t-title">${s ? '✓ ' : ''}${esc(t.title)}</div><div class="t-sub">${esc(t.sub)}</div></div>
-        <span class="pill ${s ? 'green' : ''}">${s ? `${s.c}/${s.t}` : 'Başla'}</span></a>`;
+      return `<a class="task ${s ? 'is-done' : ''}" href="#/quiz/${n}/${t.type}">
+        <span class="bubble ${s ? 'filled' : ''}" aria-hidden="true">${s ? '' : LETTERS[i] || ''}</span>
+        <span class="task-text"><span class="task-title">${esc(t.title)}</span><span class="task-sub">${esc(t.sub)}</span></span>
+        <span class="task-score">${s ? `${s.c}/${s.t}` : 'Başla'}</span></a>`;
     }).join('');
-    return `<section class="card ${hero ? 'hero' : ''}">
-      <div class="row"><span class="pill">Gün ${n}</span><span class="pill ${info.phase.startsWith('3') ? 'orange' : info.phase.startsWith('2') ? 'green' : ''}">Faz ${esc(info.phase)}</span><span class="muted">${fmtDate(info.date)}</span></div>
-      <div class="topic">${esc(info.topic)}</div>
-      ${info.note ? `<p class="pill red">★ ${esc(info.note)}</p>` : ''}
-      <p class="muted">${info.set ? `Kelime: Set ${info.set} · ${esc(info.setLabel)}` : 'Yeni kelime yok, tekrar günü'}${info.reviewDays.length ? ` · Tekrar: Gün ${info.reviewDays.join(', ')}` : ''}${info.questionCount ? ` · Hedef soru: ${info.questionCount}` : ''}</p>
-      ${info.set ? `<p><a class="btn" href="#/day/${n}/words">Kelime listesini aç</a></p>` : ''}
-      <h2>Bugünün antrenmanı</h2>
-      <div class="tasks">${tlist || '<p class="muted">Bu gün için uygulama içi test yok. Plandaki çalışmayı kitabından/denemenden yap.</p>'}</div>
-      ${!QUESTIONS[n] && info.questionCount ? `<p class="note">Bu günün gramer/soru tipi soruları henüz eklenmedi. Konuyu kaynağından çalış, doğru sayını aşağıya yaz.</p>
-        <label for="manual">Kitap/deneme doğru sayısı (hedef ${info.questionCount})</label>
-        <div class="row"><input id="manual" type="text" inputmode="numeric" style="max-width:120px" value="${esc(p.scores?.manual?.c ?? '')}"><span class="muted">/ ${info.questionCount}</span><button class="btn" id="saveManual">Kaydet</button></div>` : ''}
-      <div class="row" style="margin-top:16px">
-        <button class="btn ${p.done ? 'done' : 'primary'}" id="toggleDone">${p.done ? '✓ Gün tamamlandı' : 'Günü tamamladım'}</button>
-        ${n > 1 ? `<a class="btn" href="#/day/${n - 1}">← Gün ${n - 1}</a>` : ''}
-        ${n < PLAN.days.length ? `<a class="btn" href="#/day/${n + 1}">Gün ${n + 1} →</a>` : ''}
+    const facts = [
+      info.set ? `Set ${info.set}, ${esc(info.setLabel)}` : 'Yeni kelime yok, tekrar günü',
+      info.reviewDays.length ? `Tekrar: Gün ${info.reviewDays.join(', ')}` : '',
+      info.questionCount ? `Hedef ${info.questionCount} soru` : '',
+    ].filter(Boolean);
+    return `<section class="day">
+      <header class="day-head">
+        <p class="day-meta"><span class="phase phase-${info.phase[0]}">${esc(phaseName(info.phase))}</span>${fmtDate(info.date)}</p>
+        <h1 class="day-topic">${esc(info.topic)}</h1>
+        ${info.note ? `<p class="flag">${esc(info.note)}</p>` : ''}
+        <ul class="day-facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>
+        ${info.set ? `<a class="btn ghost" href="#/day/${n}/words">Kelime listesini aç</a>` : ''}
+      </header>
+      <h2 class="section-title">Antrenman</h2>
+      <div class="tasks">${tlist || '<p class="muted">Bu gün için uygulama içi test yok. Plandaki çalışmayı kitabından ya da denemenden yap.</p>'}</div>
+      ${!QUESTIONS[n] && info.questionCount ? `<div class="manual">
+        <label for="manual">Kitap ya da denemede kaç doğru yaptın?</label>
+        <div class="row"><input id="manual" type="text" inputmode="numeric" value="${esc(p.scores?.manual?.c ?? '')}"><span class="muted">/ ${info.questionCount}</span><button class="btn ghost" id="saveManual">Kaydet</button></div></div>` : ''}
+      <div class="day-actions">
+        <button class="btn ${p.done ? 'done' : 'primary'}" id="toggleDone" aria-pressed="${!!p.done}">${p.done ? 'Gün tamamlandı' : 'Günü tamamladım'}</button>
+        <nav class="day-nav" aria-label="Günler arasında geçiş">
+          ${n > 1 ? `<a class="btn ghost" href="#/day/${n - 1}" aria-label="Önceki gün">‹ ${n - 1}</a>` : ''}
+          ${n < PLAN.days.length ? `<a class="btn ghost" href="#/day/${n + 1}" aria-label="Sonraki gün">${n + 1} ›</a>` : ''}
+        </nav>
       </div>
     </section>`;
   }
@@ -287,36 +306,38 @@
   }
 
   function viewDay(n) {
-    $app.innerHTML = `<p><a href="#/plan">← Plan</a></p>${dayCard(n, n === todayDayNo())}`;
+    $app.innerHTML = `<a class="back" href="#/plan">Plan</a>${dayCard(n)}`;
     bindDayCard(n);
   }
 
   function viewWordsOfDay(n) {
     const info = dayInfo(n);
     const ws = setWords(info.set);
-    $app.innerHTML = `<p><a href="#/day/${n}">← Gün ${n}</a></p>
-      <h1>Set ${info.set} · ${esc(info.setLabel)}</h1>
+    $app.innerHTML = `<a class="back" href="#/day/${n}">Gün ${n}</a>
+      <h1 class="page-title">Set ${info.set}, ${esc(info.setLabel)}</h1>
       <p class="muted">Türkçeleri gizleyip kendini test et. Gizliyken bir satıra dokununca anlamı açılır.</p>
-      <div class="row"><button class="btn" id="hide">Türkçeyi gizle / göster</button></div>
+      <div class="row"><button class="btn ghost" id="hide">Türkçeyi gizle</button></div>
       <table class="words" id="wt"><thead><tr><th>#</th><th>Kelime</th><th>Kalıp</th><th>Türkçesi</th></tr></thead><tbody>
       ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
       </tbody></table>`;
     const wt = document.getElementById('wt');
-    document.getElementById('hide').addEventListener('click', () => { wt.classList.toggle('hide-tr'); wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
+    document.getElementById('hide').addEventListener('click', e => { wt.classList.toggle('hide-tr'); e.currentTarget.textContent = wt.classList.contains('hide-tr') ? 'Türkçeyi göster' : 'Türkçeyi gizle'; wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
     wt.addEventListener('click', e => { const td = e.target.closest('td.tr'); if (td && wt.classList.contains('hide-tr')) td.classList.toggle('show'); });
   }
 
   function viewPlan() {
     const today = todayDayNo();
-    let html = `<h1>115 günlük plan</h1><p class="muted">Yeşil: tamamlandı · Kırmızı: geçmiş ve yapılmamış · Mavi çerçeve: bugün. Bir güne dokunarak aç.</p>`;
+    let html = `<h1 class="page-title">Plan</h1>
+      <p class="legend"><span><i class="bubble filled sm"></i>tamamlandı</span><span><i class="bubble missed sm"></i>yarım kaldı</span><span><i class="bubble today sm"></i>bugün</span><span><i class="bubble special sm"></i>tekrar / deneme</span></p>`;
     for (let w = 0; w < Math.ceil(PLAN.days.length / 7); w++) {
-      html += `<div class="weekrow">${w + 1}. hafta · Faz ${esc(PLAN.days[w * 7].phase)}</div><div class="grid">`;
-      for (const d of PLAN.days.slice(w * 7, w * 7 + 7)) {
+      const days = PLAN.days.slice(w * 7, w * 7 + 7);
+      html += `<section class="week"><h2 class="week-title">${w + 1}. hafta <span>${esc(phaseName(days[0].phase))}</span></h2><div class="sheet">`;
+      for (const d of days) {
         const done = progress.days[d.day]?.done;
-        const cls = ['cell', done ? 'done' : '', d.day === today ? 'today' : '', !done && d.day < today ? 'missed' : '', /DENEME|SINAV|TEKRAR|FAZ/.test(d.topic) ? 'special' : ''].join(' ');
-        html += `<a class="${cls}" href="#/day/${d.day}" title="${esc(d.topic)}">${done ? '✓' : d.day}<small>${d.date.slice(8, 10)}.${d.date.slice(5, 7)}</small></a>`;
+        const cls = ['bubble', 'day-bubble', done ? 'filled' : '', d.day === today ? 'today' : '', !done && d.day < today ? 'missed' : '', /DENEME|SINAV|TEKRAR|FAZ/.test(d.topic) ? 'special' : ''].join(' ');
+        html += `<a class="${cls}" href="#/day/${d.day}" aria-label="Gün ${d.day}, ${esc(d.topic)}${done ? ', tamamlandı' : ''}"><b>${d.day}</b><small>${d.date.slice(8, 10)}.${d.date.slice(5, 7)}</small></a>`;
       }
-      html += `</div>`;
+      html += `</div></section>`;
     }
     $app.innerHTML = html;
   }
@@ -326,9 +347,9 @@
     const learned = PLAN.days.slice(0, upto).filter(d => d.set).map(d => ({ day: d.day, set: d.set }));
     const rows = learned.flatMap(({ day, set }) => setWords(set).map(w => ({ ...w, day })));
     const wrongList = Object.entries(progress.wrong).sort((a, b) => b[1] - a[1]).slice(0, 30);
-    $app.innerHTML = `<h1>Kelimelerim</h1>
+    $app.innerHTML = `<h1 class="page-title">Kelimelerim</h1>
       <p class="muted">Bugüne kadar ${rows.length} kelime. Yanlış yaptıkların tekrar testinde öncelikli çıkar.</p>
-      ${wrongList.length ? `<h2>En çok yanlış yaptıkların</h2><p>${wrongList.map(([w, c]) => `<span class="pill red" style="margin:2px">${esc(w)} ×${c}</span>`).join(' ')}</p>` : ''}
+      ${wrongList.length ? `<h2 class="section-title">En çok yanlış yaptıkların</h2><p class="tags">${wrongList.map(([w, c]) => `<span class="tag">${esc(w)} ×${c}</span>`).join('')}</p>` : ''}
       <label for="q">Ara</label><input id="q" type="search" placeholder="kelime ya da Türkçe">
       <table class="words"><thead><tr><th>Kelime</th><th>Türkçesi</th><th>Gün</th></tr></thead><tbody id="tb"></tbody></table>`;
     const tb = document.getElementById('tb');
@@ -351,13 +372,13 @@
 
     const draw = () => {
       const q = qs[i];
-      $app.innerHTML = `<p><a href="#/day/${n}">← Gün ${n}</a></p>
+      $app.innerHTML = `<a class="back" href="#/day/${n}">Gün ${n}</a>
         <section class="card quiz">
           <div class="row" style="justify-content:space-between"><b>${esc(title)}</b><span class="muted">${i + 1} / ${qs.length}</span></div>
           <div class="progressbar" aria-hidden="true"><div style="width:${(i / qs.length) * 100}%"></div></div>
           ${reading ? `<details ${i === 0 ? 'open' : ''} style="margin-top:12px"><summary><b>Metni göster</b></summary><p class="reading">${esc(reading.text)}</p></details>` : ''}
           <div class="q">${esc(q.q)}</div>
-          <div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}) ${esc(o)}</button>`).join('')}</div>
+          <div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="bubble">${LETTERS[k]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>
           <div id="fb"></div>
         </section>`;
       answered = false;
@@ -388,10 +409,10 @@
       p.u = Date.now();
       scheduleSave();
       $app.innerHTML = `<section class="card">
-        <h1>${correct} / ${qs.length}</h1>
+        <p class="result"><b>${correct}</b><span>/ ${qs.length}</span></p>
         <p class="muted">${esc(title)} · Gün ${n}</p>
-        ${wrongHere.length ? `<p>Tekrar listesine eklenenler: ${[...new Set(wrongHere)].map(w => `<span class="pill red" style="margin:2px">${esc(w)}</span>`).join(' ')}</p>` : '<p>Hepsi doğru, harika!</p>'}
-        ${p.done ? '<p class="pill green">Günün tüm testleri bitti, gün tamamlandı olarak işaretlendi ✓</p>' : ''}
+        ${wrongHere.length ? `<p class="muted">Tekrar listesine eklenenler:</p><p class="tags"> ${[...new Set(wrongHere)].map(w => `<span class="tag">${esc(w)}</span>`).join('')}</p>` : '<p>Hepsi doğru.</p>'}
+        ${p.done ? '<p class="flag ok">Günün bütün testleri bitti, gün tamamlandı.</p>' : ''}
         <div class="row"><a class="btn primary" href="#/day/${n}">Güne dön</a><a class="btn" href="#/quiz/${n}/${type}?r=${Date.now()}">Tekrar çöz</a></div>
       </section>`;
     };
@@ -400,9 +421,9 @@
 
   function viewSettings() {
     const tp = themePref();
-    $app.innerHTML = `<h1>Ayarlar</h1>
+    $app.innerHTML = `<h1 class="page-title">Ayarlar</h1>
       <section class="card">
-        <h2 style="margin-top:0">Tema</h2>
+        <h2 class="card-title">Tema</h2>
         <div class="seg" role="group" aria-label="Tema">
           <button type="button" data-theme-pref="light" aria-pressed="${tp === 'light'}">Açık</button>
           <button type="button" data-theme-pref="dark" aria-pressed="${tp === 'dark'}">Koyu</button>
@@ -411,13 +432,13 @@
         <p class="note">“Sistem” telefonun/bilgisayarın ayarını takip eder.</p>
       </section>
       <section class="card">
-        <h2 style="margin-top:0">Hesap</h2>
+        <h2 class="card-title">Hesap</h2>
         ${user ? `<p>Giriş yapıldı: <b>${esc(user.email)}</b></p><p class="note">İlerlemen Supabase’te saklanıyor. Hangi cihazdan girersen gir aynı veriyi görürsün.</p>
           <div class="row"><button class="btn" id="syncNow">Şimdi senkronla</button><button class="btn" id="logout">Çıkış yap</button></div>`
         : cloudReady() ? `<p class="note">Giriş yapmadın. İlerleme sadece bu cihazda.</p><a class="btn primary" href="#/login">Giriş yap</a>`
         : `<p class="note">Supabase ayarı henüz yapılmadı (config.js). İlerleme sadece bu cihazda tutuluyor.</p>`}
       </section>
-      <section class="card"><h2 style="margin-top:0">Yedek</h2>
+      <section class="card"><h2 class="card-title">Yedek</h2>
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
     document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; });
@@ -495,7 +516,7 @@
   function route() {
     const h = location.hash.replace(/^#/, '').split('?')[0] || '/';
     const parts = h.split('/').filter(Boolean);
-    document.querySelectorAll('.topbar nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + (parts[0] || '')));
+    document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + (parts[0] || '')));
     const num = x => Math.min(Math.max(parseInt(x, 10) || 1, 1), PLAN.days.length);
     if (!parts.length) viewHome();
     else if (parts[0] === 'plan') viewPlan();
