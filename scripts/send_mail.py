@@ -1,14 +1,16 @@
 """Günlük YDS hatırlatma maili.
 
 Kullanım: python scripts/send_mail.py morning|evening [--dry-run]
-Ortam değişkenleri: MAIL_USER, MAIL_PASS, MAIL_TO, SMTP_HOST (varsayılan smtp.yandex.com),
-SMTP_PORT (varsayılan 465), SITE_URL.
+Ortam değişkenleri: RESEND_API_KEY + MAIL_TO (önerilen) ya da SMTP için MAIL_USER, MAIL_PASS,
+SMTP_HOST (varsayılan smtp.yandex.com), SMTP_PORT (varsayılan 465). İsteğe bağlı: MAIL_FROM, SITE_URL.
 """
 import datetime as dt
 import html
 import json
 import os
 import smtplib
+import urllib.error
+import urllib.request
 import ssl
 import sys
 from email.mime.multipart import MIMEMultipart
@@ -87,29 +89,54 @@ def main():
 <p style="color:#64748b;font-size:12px">YDS Coach · {e(site)}</p></div>"""
     text = f"{intro}\n\nGün {n}: {info['topic']}\n{link}\n"
 
+    if dry:
+        print(subject)
+        print(text)
+        return
+
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if api_key:
+        send_resend(api_key, subject, text, body)
+    else:
+        send_smtp(subject, text, body)
+    print(f"Gönderildi: {subject}")
+
+
+def send_resend(api_key, subject, text, body):
+    """Resend API ile gönderir. Alan adı doğrulanmadan yalnızca Resend hesabının e-postasına gider."""
+    to = os.environ.get("MAIL_TO", "").strip()
+    if not to:
+        sys.exit("MAIL_TO secret'ı tanımlı olmalı (Resend hesabını açtığın e-posta).")
+    sender = os.environ.get("MAIL_FROM", "YDS Coach <onboarding@resend.dev>")
+    payload = json.dumps({"from": sender, "to": [to], "subject": subject, "text": text, "html": body}).encode()
+    req = urllib.request.Request(
+        "https://api.resend.com/emails", data=payload, method="POST",
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json", "User-Agent": "yds-coach/1.0"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            print("Resend yanıtı:", r.status, r.read().decode()[:200])
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Resend hatası {e.code}: {e.read().decode()[:500]}")
+
+
+def send_smtp(subject, text, body):
     user = os.environ.get("MAIL_USER", "").strip()
+    if not user or not os.environ.get("MAIL_PASS"):
+        sys.exit("RESEND_API_KEY ya da MAIL_USER + MAIL_PASS secret'ları tanımlı olmalı.")
     sender = user if "@" in user else f"{user}@yandex.com"
-    to = (os.environ.get("MAIL_TO") or "").strip() or sender
-    if not dry and (not user or not os.environ.get("MAIL_PASS")):
-        sys.exit("MAIL_USER ve MAIL_PASS secret'ları tanımlı olmalı.")
+    to = os.environ.get("MAIL_TO", "").strip() or sender
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
     msg["From"] = f"YDS Coach <{sender}>"
     msg["To"] = to
     msg.attach(MIMEText(text, "plain", "utf-8"))
     msg.attach(MIMEText(body, "html", "utf-8"))
-
-    if dry:
-        print(subject)
-        print(text)
-        return
     host = os.environ.get("SMTP_HOST", "smtp.yandex.com")
     port = int(os.environ.get("SMTP_PORT", "465"))
     with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=30) as s:
-        password = "".join(os.environ["MAIL_PASS"].split())  # kopyalarken gelen boşlukları temizle
-        s.login(user, password)
+        s.login(user, "".join(os.environ["MAIL_PASS"].split()))
         s.sendmail(sender, [to], msg.as_string())
-    print(f"Gönderildi: {subject}")
 
 
 if __name__ == "__main__":
