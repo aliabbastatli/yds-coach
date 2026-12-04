@@ -4,6 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#1d4ed8">
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('ydsc.theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <meta name="robots" content="noindex">
   <title>YDS Coach</title>
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,6 +25,7 @@
       <a href="#/plan">Plan</a>
       <a href="#/words">Kelimeler</a>
       <a href="#/settings" aria-label="Ayarlar">Ayarlar</a>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Temayı değiştir"></button>
     </nav>
   </header>
   <div id="sync" class="sync" role="status" aria-live="polite"></div>

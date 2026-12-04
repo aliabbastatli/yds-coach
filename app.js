@@ -28,6 +28,26 @@
 
   function setSync(msg) { $sync.textContent = msg || ''; }
 
+  // ---------- theme ----------
+  const THEME_KEY = 'ydsc.theme';
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const themePref = () => ls.get(THEME_KEY, 'system');
+  function applyTheme() {
+    const pref = themePref();
+    const t = pref === 'light' || pref === 'dark' ? pref : (mq.matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#172554' : '#1d4ed8');
+    const b = document.getElementById('themeBtn');
+    if (b) { b.textContent = t === 'dark' ? '☀' : '☾'; b.setAttribute('aria-label', t === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'); }
+  }
+  function setTheme(pref) { pref === 'system' ? ls.del(THEME_KEY) : ls.set(THEME_KEY, pref); applyTheme(); }
+  mq.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme(); });
+  document.getElementById('themeBtn')?.addEventListener('click', () => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+    if (location.hash.startsWith('#/settings')) route();
+  });
+  applyTheme();
+
   function b64EncodeUtf8(str) {
     const bytes = new TextEncoder().encode(str);
     let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
@@ -393,7 +413,17 @@
   }
 
   function viewSettings() {
+    const tp = themePref();
     $app.innerHTML = `<h1>Ayarlar</h1>
+      <section class="card">
+        <h2 style="margin-top:0">Tema</h2>
+        <div class="seg" role="group" aria-label="Tema">
+          <button type="button" data-theme-pref="light" aria-pressed="${tp === 'light'}">Açık</button>
+          <button type="button" data-theme-pref="dark" aria-pressed="${tp === 'dark'}">Koyu</button>
+          <button type="button" data-theme-pref="system" aria-pressed="${tp === 'system'}">Sistem</button>
+        </div>
+        <p class="note">“Sistem” telefonun/bilgisayarın ayarını takip eder.</p>
+      </section>
       <section class="card">
         <h2 style="margin-top:0">GitHub senkronu</h2>
         <p class="note">İlerlemen <code>${esc(repo())}</code> reposundaki <code>${PROGRESS_PATH}</code> dosyasına yazılır. Böylece telefon ve bilgisayar aynı veriyi görür, günlük mail de hangi gündesin bilir.</p>
@@ -417,6 +447,7 @@
       r.textContent = 'Bağlantı tamam ✓';
     });
     document.getElementById('clear').addEventListener('click', () => { ls.del(LS.token); route(); });
+    $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themePref); route(); }));
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
