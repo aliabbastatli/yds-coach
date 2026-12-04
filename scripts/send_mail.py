@@ -79,6 +79,25 @@ def mark_sent(user_id, slot, day):
 
 
 # ---------- mail içeriği ----------
+# Mail renkleri uygulamadaki optik form temasıyla aynı.
+C = {"paper": "#f6f7f9", "surface": "#ffffff", "ink": "#1c2030", "muted": "#5b6172", "line": "#e3e5ec",
+     "form": "#c92a62", "soft": "#fbe6ee", "pencil": "#2b2f3a", "ok": "#1d7f54"}
+FONT = "Manrope,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+GUN = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+
+
+def bubble(label, state, size=30):
+    """Optik form baloncuğu: filled (dolu), today (bugün), missed (yarım), empty."""
+    base = f"width:{size}px;height:{size}px;border-radius:50%;text-align:center;vertical-align:middle;font:800 11px/1 {FONT};"
+    if state == "filled":
+        return f'<td style="{base}background:{C["pencil"]};border:2px solid {C["pencil"]};color:{C["pencil"]};">{label}</td>'
+    if state == "today":
+        return f'<td style="{base}background:{C["form"]};border:2px solid {C["form"]};color:#ffffff;">{label}</td>'
+    if state == "missed":
+        return f'<td style="{base}background:{C["soft"]};border:2px solid {C["form"]};color:{C["form"]};opacity:.75;">{label}</td>'
+    return f'<td style="{base}background:{C["surface"]};border:2px solid {C["form"]};color:{C["form"]};">{label}</td>'
+
+
 def build(slot, today, progress):
     days = PLAN["days"]
     start = dt.date.fromisoformat(PLAN["start"])
@@ -96,33 +115,122 @@ def build(slot, today, progress):
         if not done(d):
             break
         streak += 1
+    exam_left = (exam - today).days
     e = html.escape
     link = f"{SITE}#/day/{n}"
+    settings = f"{SITE}#/settings"
+
     if slot == "evening":
-        subject = f"YDS Gün {n} henüz bitmedi"
-        intro = "Bugünün çalışması henüz işaretlenmedi. Kısa da olsa yapıp serini koru."
+        subject = f"Gün {n} hâlâ seni bekliyor"
+        lead = "Bugünün çalışması henüz işaretlenmedi. Kısa bir tur bile seriyi korur."
+        cta = "Günü tamamla"
     else:
-        subject = f"YDS Gün {n}: {info['topic']}"
-        intro = "Günaydın! Bugünün YDS antrenmanı hazır."
-    rows = [
-        f"<p style='font-size:22px;font-weight:800;margin:6px 0 4px;color:#1c2030'>{e(info['topic'])}</p>",
-        f"<p style='color:#5b6172;margin:0 0 14px'>Gün {n} · {today.strftime('%d.%m.%Y')} · Sınava {(exam - today).days} gün</p>",
-    ]
+        subject = f"Gün {n}: {info['topic']}"
+        lead = "Günaydın. Bugünün antrenmanı hazır."
+        cta = "Çalışmaya başla"
+    preheader = f"{info['topic']} · Sınava {exam_left} gün"
+
+    # bu haftanın baloncukları
+    w0 = ((n - 1) // 7) * 7 + 1
+    week = []
+    for d in range(w0, min(w0 + 7, len(days) + 1)):
+        state = "filled" if done(d) else "today" if d == n else "missed" if d < n else "empty"
+        week.append(bubble(d, state))
+    week_row = '<td style="width:8px"></td>'.join(week)
+
+    facts = [("Sınava", f"{exam_left} gün"), ("Seri", f"{streak} gün"), ("Yarım kalan", str(missed))]
+    facts_html = "".join(
+        f'<td style="padding:0 18px 0 0;vertical-align:top"><div style="font:600 12px/1.4 {FONT};color:{C["muted"]}">{k}</div>'
+        f'<div style="font:800 17px/1.3 {FONT};color:{C["ink"]}">{v}</div></td>' for k, v in facts)
+
+    chips = []
     if info.get("set"):
-        words = SETS.get(str(info["set"]), {}).get("words", [])[:5]
-        rows.append(f"<p style='margin:4px 0'><b>Kelime:</b> Set {info['set']} ({e(info.get('setLabel') or '')})</p>")
-        if words:
-            rows.append("<p style='margin:4px 0;color:#5b6172'>" + ", ".join(e(w["w"]) for w in words) + " …</p>")
+        chips.append(f"Set {info['set']}, {info.get('setLabel') or ''}")
     if info.get("reviewDays"):
-        rows.append(f"<p style='margin:4px 0'><b>Tekrar:</b> Gün {', '.join(map(str, info['reviewDays']))}</p>")
-    if info.get("note"):
-        rows.append(f"<p style='margin:8px 0;color:#c92a62'><b>{e(info['note'])}</b></p>")
-    rows.append(f"<p style='margin:10px 0 0;color:#5b6172'>Seri: <b>{streak} gün</b> · Yarım kalan gün: <b>{missed}</b></p>")
-    body = f"""<div style="font-family:Manrope,system-ui,Segoe UI,Roboto,sans-serif;max-width:520px;margin:auto;padding:8px;color:#1c2030">
-<p style="margin:0 0 8px">{e(intro)}</p>{''.join(rows)}
-<p style="margin:26px 0"><a href="{e(link)}" style="background:#1c2030;color:#fff;padding:14px 24px;border-radius:999px;text-decoration:none;font-weight:700">Çalışmaya başla</a></p>
-<p style="color:#8a90a0;font-size:12px">Hatırlatma saatlerini uygulamada Ayarlar &gt; Hatırlatmalar bölümünden değiştirebilirsin.</p></div>"""
-    text = f"{intro}\n\nGün {n}: {info['topic']}\n{link}\n"
+        chips.append("Tekrar: Gün " + ", ".join(map(str, info["reviewDays"])))
+    if info.get("questionCount"):
+        chips.append(f"Hedef {info['questionCount']} soru")
+    chips_html = "".join(
+        f'<span style="display:inline-block;margin:0 6px 6px 0;padding:5px 12px;border:1px solid {C["line"]};border-radius:999px;'
+        f'font:600 13px/1.3 {FONT};color:{C["muted"]}">{e(c)}</span>' for c in chips)
+
+    words_html = ""
+    if info.get("set") and slot == "morning":
+        words = SETS.get(str(info["set"]), {}).get("words", [])[:5]
+        if words:
+            rows = "".join(
+                f'<tr><td style="padding:10px 0;border-bottom:1px solid {C["line"]};font:800 15px/1.3 {FONT};color:{C["ink"]}">{e(w["w"])}'
+                f'<div style="font:500 12px/1.4 {FONT};color:{C["muted"]}">{e(w["k"])}</div></td>'
+                f'<td style="padding:10px 0 10px 12px;border-bottom:1px solid {C["line"]};font:600 14px/1.4 {FONT};color:{C["form"]};text-align:right">{e(w["m"])}</td></tr>'
+                for w in words)
+            more = len(SETS[str(info["set"])]["words"]) - len(words)
+            words_html = f"""<tr><td style="padding:24px 28px 0">
+  <div style="font:800 14px/1.4 {FONT};color:{C["ink"]};margin-bottom:4px">Bugünün ilk kelimeleri</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse">{rows}</table>
+  <div style="font:600 13px/1.4 {FONT};color:{C["muted"]};padding-top:10px">ve {more} kelime daha uygulamada.</div>
+</td></tr>"""
+
+    note_html = (f'<div style="display:inline-block;margin:0 0 14px;padding:7px 12px;border-radius:10px;background:{C["soft"]};'
+                 f'font:700 14px/1.4 {FONT};color:{C["form"]}">{e(info["note"])}</div>') if info.get("note") else ""
+
+    body = f"""<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><title>{e(subject)}</title></head>
+<body style="margin:0;padding:0;background:{C["paper"]};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">{e(preheader)}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:{C["paper"]}"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px">
+
+  <tr><td style="padding:0 6px 16px">
+    <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+      <td style="width:18px;height:18px;border-radius:50%;border:2px solid {C["form"]};background:{C["surface"]};text-align:center;vertical-align:middle">
+        <div style="width:8px;height:8px;border-radius:50%;background:{C["pencil"]};margin:0 auto"></div></td>
+      <td style="padding-left:10px;font:800 16px/1 {FONT};color:{C["ink"]}">YDS Coach</td>
+    </tr></table>
+  </td></tr>
+
+  <tr><td style="background:{C["surface"]};border:1px solid {C["line"]};border-radius:22px;padding:0">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+      <tr><td style="padding:28px 28px 0">
+        <div style="font:600 15px/1.5 {FONT};color:{C["muted"]};margin-bottom:10px">{e(lead)}</div>
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr>
+          <td style="font:700 15px/1 {FONT};color:{C["muted"]};vertical-align:bottom;padding:0 8px 10px 0">Gün</td>
+          <td style="font:800 76px/0.9 {FONT};color:{C["ink"]};letter-spacing:-3px">{n}</td>
+          <td style="font:700 18px/1 {FONT};color:{C["muted"]};vertical-align:bottom;padding:0 0 10px 8px">/ {len(days)}</td>
+        </tr></table>
+        <div style="font:600 13px/1.4 {FONT};color:{C["form"]};margin:14px 0 6px">{GUN[today.weekday()]}, {today.strftime('%d.%m.%Y')}</div>
+        <div style="font:800 26px/1.2 {FONT};color:{C["ink"]};letter-spacing:-0.5px;margin:0 0 14px">{e(info["topic"])}</div>
+        {note_html}
+        <div>{chips_html}</div>
+      </td></tr>
+
+      <tr><td style="padding:18px 28px 0">
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr>{facts_html}</tr></table>
+      </td></tr>
+
+      <tr><td style="padding:22px 28px 0">
+        <div style="font:800 14px/1.4 {FONT};color:{C["ink"]};margin-bottom:10px">Bu hafta</div>
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr>{week_row}</tr></table>
+      </td></tr>
+
+      {words_html}
+
+      <tr><td style="padding:28px 28px 30px">
+        <table role="presentation" cellspacing="0" cellpadding="0"><tr><td style="border-radius:999px;background:{C["ink"]}">
+          <a href="{e(link)}" style="display:inline-block;padding:15px 28px;font:700 15px/1 {FONT};color:#ffffff;text-decoration:none;border-radius:999px">{cta}</a>
+        </td></tr></table>
+      </td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:18px 10px 0;font:500 12px/1.6 {FONT};color:#8a90a0;text-align:center">
+    Bu maili YDS Coach hatırlatmalarını açtığın için aldın.<br>
+    <a href="{e(settings)}" style="color:#8a90a0">Saatleri değiştir ya da hatırlatmaları kapat</a>
+  </td></tr>
+
+</table></td></tr></table>
+</body></html>"""
+    text = f"{lead}\n\nGün {n}/{len(days)}: {info['topic']}\nSınava {exam_left} gün · Seri {streak} gün\n\n{cta}: {link}\n\nHatırlatma ayarları: {settings}\n"
     return subject, text, body
 
 
