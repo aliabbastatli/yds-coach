@@ -90,7 +90,19 @@ h1, h2, p { margin: 0; }
   .tabs a.active { background: var(--form-soft); }
 }
 
-.sync { font-size: 12px; color: var(--muted); text-align: center; min-height: 18px; padding: 0 20px; }
+/* bildirim balonu */
+.sync {
+  position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 20;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  max-width: min(92vw, 420px); padding: 10px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 700; text-align: center;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45);
+  transition: opacity .2s ease, transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.sync.show { opacity: 1; transform: translate(-50%, 0); }
+.sync[data-kind="ok"]::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-right: 8px; vertical-align: 1px; }
+.sync[data-kind="error"] { background: var(--form); color: #fff; border-radius: 16px; }
+@media (min-width: 760px) { .sync { bottom: 28px; } }
 main { max-width: 680px; margin: 0 auto; padding: 8px 20px 32px; outline: none; }
 
 /* ---------- baloncuk: uygulamanın tek imza öğesi ---------- */
@@ -196,6 +208,7 @@ code { font-size: .9em; background: var(--paper); padding: 1px 6px; border-radiu
 
 /* ---------- test ---------- */
 .quiz { padding: 20px; }
+.quiz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .progressbar { height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 10px 0 4px; }
 .progressbar div { height: 100%; background: var(--form); transition: width .25s ease; }
 .quiz .q { font-size: 19px; font-weight: 700; line-height: 1.45; margin: 16px 0 16px; }
@@ -212,7 +225,10 @@ code { font-size: .9em; background: var(--paper); padding: 1px 6px; border-radiu
 .opt.wrong { border-color: var(--form); background: var(--form-soft); }
 .opt.wrong .bubble { background: radial-gradient(circle at 34% 30%, var(--pencil-hi), var(--pencil) 62%); border-color: var(--pencil); color: transparent; }
 .opt-text { flex: 1; }
-.feedback { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-m); background: var(--paper); border: 1px solid var(--line); font-size: 15px; }
+.feedback { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-m); background: var(--paper); border: 1px solid var(--line); font-size: 15px; animation: pop .22s ease-out; }
+.feedback b { margin-right: 6px; }
+.feedback.ok b { color: var(--ok); }
+.feedback.bad b { color: var(--form); }
 .reading { white-space: pre-line; font-size: 16px; line-height: 1.75; margin-top: 10px; }
 details summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
 .result { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
@@ -290,4 +306,53 @@ body.locked { padding-bottom: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .auth-panel { animation: rise .45s ease-out both; }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+
+/* ---------- dokunuşlar ---------- */
+* { -webkit-tap-highlight-color: transparent; }
+.btn, .task, .opt, .day-bubble, .tabs a, .theme-btn, .seg button { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, color .18s ease; }
+.btn:active:not(:disabled), .task:active, .opt:active:not(:disabled), .day-bubble:active, .theme-btn:active { transform: scale(.97); }
+.theme-btn svg { transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.theme-btn:hover svg { transform: rotate(-20deg); }
+.week.current .week-title { color: var(--form); }
+.btn.round { width: 48px; padding: 0; font-size: 22px; }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* kelime kartları */
+.flash-wrap { margin-top: 18px; display: grid; justify-items: center; gap: 14px; }
+.flash { width: 100%; max-width: 440px; aspect-ratio: 4 / 3; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1200px; color: var(--ink); font: inherit; touch-action: pan-y; }
+.flash-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .5s cubic-bezier(.2,.8,.2,1), opacity .14s ease; transform-style: preserve-3d; }
+.flash.flipped .flash-inner { transform: rotateY(180deg); }
+.flash.swap .flash-inner { opacity: 0; }
+.flash-face {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 24px; border-radius: var(--radius-l); border: 1px solid var(--line); background: var(--surface);
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center;
+  box-shadow: 0 24px 50px -30px color-mix(in srgb, var(--form) 50%, transparent);
+}
+.flash-face b { font-size: clamp(28px, 8vw, 38px); font-weight: 800; letter-spacing: -0.02em; }
+.flash-face.flash-back { transform: rotateY(180deg); background: var(--form-soft); border-color: transparent; }
+.flash-face.flash-back b { color: var(--form); font-size: clamp(22px, 6vw, 30px); }
+.flash-nav { display: flex; align-items: center; gap: 16px; }
+.flash-count { font-weight: 800; min-width: 64px; text-align: center; }
+.flash-hint { font-size: 13px; }
+
+/* tema geçişi: düğmeden yayılan daire */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-vt ::view-transition-old(root) { z-index: 1; }
+.theme-vt ::view-transition-new(root) { z-index: 2; }
+.theme-fade, .theme-fade * { transition: background-color .3s ease, color .3s ease, border-color .3s ease !important; }
+
+/* sayfa geçişi: yalnızca içerik kısa bir kayma ile değişir, menüler yerinde kalır */
+.nav-vt main { view-transition-name: page; }
+.nav-vt .topbar { view-transition-name: topbar; }
+.nav-vt .tabs { view-transition-name: tabs; }
+::view-transition-old(page) { animation: page-out .16s ease-in both; }
+::view-transition-new(page) { animation: page-in .24s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-4px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .flash-inner { transition: none; }
 }

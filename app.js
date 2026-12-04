@@ -26,7 +26,23 @@
     del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   };
 
-  function setSync(msg) { $sync.textContent = msg || ''; }
+  // Kısa bildirim balonu: senkron durumu ve küçük onaylar burada görünür.
+  let toastTimer = null;
+  function toast(msg, kind = 'info', ms = 1800) {
+    if (!msg) return;
+    $sync.textContent = msg;
+    $sync.dataset.kind = kind;
+    $sync.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $sync.classList.remove('show'), ms);
+  }
+  function setSync(msg) {
+    if (!msg) return;
+    if (/hata|Kaydedilemedi/i.test(msg)) toast(msg, 'error', 5000);
+    else if (/✓/.test(msg)) toast(msg.replace(' ✓', ''), 'ok', 1400);
+  }
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const buzz = ms => { try { navigator.vibrate?.(ms); } catch { /* ignore */ } };
 
   // ---------- theme ----------
   const THEME_KEY = 'ydsc.theme';
@@ -42,9 +58,27 @@
   }
   function setTheme(pref) { pref === 'system' ? ls.del(THEME_KEY) : ls.set(THEME_KEY, pref); applyTheme(); }
   mq.addEventListener?.('change', () => { if (themePref() === 'system') applyTheme(); });
-  document.getElementById('themeBtn')?.addEventListener('click', () => {
-    setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-    if (location.hash.startsWith('#/settings')) route();
+  // Tema değişimi: düğmeden başlayıp ekrana yayılan daire (View Transitions API).
+  function switchTheme(pref, x, y) {
+    const root = document.documentElement;
+    const apply = () => { setTheme(pref); if (location.hash.startsWith('#/settings')) route(); };
+    if (!document.startViewTransition || reducedMotion()) {
+      root.classList.add('theme-fade'); apply();
+      setTimeout(() => root.classList.remove('theme-fade'), 350);
+      return;
+    }
+    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.classList.add('theme-vt');
+    const vt = document.startViewTransition(apply);
+    vt.ready.then(() => root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 620, easing: 'cubic-bezier(.22,.8,.24,1)', pseudoElement: '::view-transition-new(root)' },
+    )).catch(() => {});
+    vt.finished.finally(() => root.classList.remove('theme-vt'));
+  }
+  document.getElementById('themeBtn')?.addEventListener('click', e => {
+    const b = e.currentTarget.getBoundingClientRect();
+    switchTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', b.left + b.width / 2, b.top + b.height / 2);
   });
   applyTheme();
 
@@ -310,19 +344,62 @@
     bindDayCard(n);
   }
 
-  function viewWordsOfDay(n) {
+  function viewWordsOfDay(n, mode = 'list') {
     const info = dayInfo(n);
     const ws = setWords(info.set);
-    $app.innerHTML = `<a class="back" href="#/day/${n}">Gün ${n}</a>
+    const head = `<a class="back" href="#/day/${n}">Gün ${n}</a>
       <h1 class="page-title">Set ${info.set}, ${esc(info.setLabel)}</h1>
-      <p class="muted">Türkçeleri gizleyip kendini test et. Gizliyken bir satıra dokununca anlamı açılır.</p>
-      <div class="row"><button class="btn ghost" id="hide">Türkçeyi gizle</button></div>
-      <table class="words" id="wt"><thead><tr><th>#</th><th>Kelime</th><th>Kalıp</th><th>Türkçesi</th></tr></thead><tbody>
-      ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
-      </tbody></table>`;
-    const wt = document.getElementById('wt');
-    document.getElementById('hide').addEventListener('click', e => { wt.classList.toggle('hide-tr'); e.currentTarget.textContent = wt.classList.contains('hide-tr') ? 'Türkçeyi göster' : 'Türkçeyi gizle'; wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
-    wt.addEventListener('click', e => { const td = e.target.closest('td.tr'); if (td && wt.classList.contains('hide-tr')) td.classList.toggle('show'); });
+      <div class="seg" role="tablist" aria-label="Görünüm">
+        <button type="button" role="tab" data-mode="list" aria-pressed="${mode === 'list'}">Liste</button>
+        <button type="button" role="tab" data-mode="cards" aria-pressed="${mode === 'cards'}">Kartlar</button>
+      </div>`;
+    if (mode === 'cards') {
+      let i = 0;
+      const deck = shuffle(ws);
+      $app.innerHTML = `${head}
+        <div class="flash-wrap">
+          <button class="flash" id="card" type="button" aria-live="polite">
+            <span class="flash-inner">
+              <span class="flash-face flash-front"><b id="fw"></b><span id="fk" class="muted"></span></span>
+              <span class="flash-face flash-back"><b id="fm"></b><span id="ft" class="muted"></span></span>
+            </span>
+          </button>
+          <p class="flash-hint muted">Kartı çevirmek için dokun · kaydırarak geç</p>
+          <div class="flash-nav">
+            <button class="btn ghost round" id="prev" aria-label="Önceki kart">‹</button>
+            <span id="fc" class="flash-count"></span>
+            <button class="btn ghost round" id="nextc" aria-label="Sonraki kart">›</button>
+          </div>
+        </div>`;
+      const card = document.getElementById('card');
+      const show = () => {
+        const w = deck[i];
+        card.classList.remove('flipped');
+        document.getElementById('fw').textContent = w.w;
+        document.getElementById('fk').textContent = w.k;
+        document.getElementById('fm').textContent = w.m;
+        document.getElementById('ft').textContent = `${w.w} (${w.t})`;
+        document.getElementById('fc').textContent = `${i + 1} / ${deck.length}`;
+      };
+      const go = d => { i = (i + d + deck.length) % deck.length; card.classList.add('swap'); setTimeout(() => { show(); card.classList.remove('swap'); }, 140); };
+      card.addEventListener('click', () => card.classList.toggle('flipped'));
+      document.getElementById('prev').addEventListener('click', () => go(-1));
+      document.getElementById('nextc').addEventListener('click', () => go(1));
+      let sx = null;
+      card.addEventListener('pointerdown', e => { sx = e.clientX; });
+      card.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 50) { e.preventDefault(); go(e.clientX < sx ? 1 : -1); } sx = null; });
+      show();
+    } else {
+      $app.innerHTML = `${head}
+        <div class="row" style="margin-top:12px"><button class="btn ghost" id="hide">Türkçeyi gizle</button></div>
+        <table class="words" id="wt"><thead><tr><th>#</th><th>Kelime</th><th>Kalıp</th><th>Türkçesi</th></tr></thead><tbody>
+        ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
+        </tbody></table>`;
+      const wt = document.getElementById('wt');
+      document.getElementById('hide').addEventListener('click', e => { wt.classList.toggle('hide-tr'); e.currentTarget.textContent = wt.classList.contains('hide-tr') ? 'Türkçeyi göster' : 'Türkçeyi gizle'; wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
+      wt.addEventListener('click', e => { const td = e.target.closest('td.tr'); if (td && wt.classList.contains('hide-tr')) td.classList.toggle('show'); });
+    }
+    $app.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => viewWordsOfDay(n, b.dataset.mode)));
   }
 
   function viewPlan() {
@@ -331,7 +408,7 @@
       <p class="legend"><span><i class="bubble filled sm"></i>tamamlandı</span><span><i class="bubble missed sm"></i>yarım kaldı</span><span><i class="bubble today sm"></i>bugün</span><span><i class="bubble special sm"></i>tekrar / deneme</span></p>`;
     for (let w = 0; w < Math.ceil(PLAN.days.length / 7); w++) {
       const days = PLAN.days.slice(w * 7, w * 7 + 7);
-      html += `<section class="week"><h2 class="week-title">${w + 1}. hafta <span>${esc(phaseName(days[0].phase))}</span></h2><div class="sheet">`;
+      html += `<section class="week ${days.some(d => d.day === today) ? 'current' : ''}"><h2 class="week-title">${w + 1}. hafta <span>${esc(phaseName(days[0].phase))}</span></h2><div class="sheet">`;
       for (const d of days) {
         const done = progress.days[d.day]?.done;
         const cls = ['bubble', 'day-bubble', done ? 'filled' : '', d.day === today ? 'today' : '', !done && d.day < today ? 'missed' : '', /DENEME|SINAV|TEKRAR|FAZ/.test(d.topic) ? 'special' : ''].join(' ');
@@ -340,6 +417,10 @@
       html += `</div></section>`;
     }
     $app.innerHTML = html;
+    requestAnimationFrame(() => {
+      const cur = $app.querySelector('.week.current');
+      if (cur && cur.getBoundingClientRect().top > innerHeight * 0.6) cur.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    });
   }
 
   function viewAllWords() {
@@ -374,7 +455,7 @@
       const q = qs[i];
       $app.innerHTML = `<a class="back" href="#/day/${n}">Gün ${n}</a>
         <section class="card quiz">
-          <div class="row" style="justify-content:space-between"><b>${esc(title)}</b><span class="muted">${i + 1} / ${qs.length}</span></div>
+          <div class="quiz-head"><b>${esc(title)}</b><span class="muted">${i + 1} / ${qs.length}</span></div>
           <div class="progressbar" aria-hidden="true"><div style="width:${(i / qs.length) * 100}%"></div></div>
           ${reading ? `<details ${i === 0 ? 'open' : ''} style="margin-top:12px"><summary><b>Metni göster</b></summary><p class="reading">${esc(reading.text)}</p></details>` : ''}
           <div class="q">${esc(q.q)}</div>
@@ -390,12 +471,13 @@
       answered = true;
       const q = qs[i];
       const ok = k === q.a;
+      buzz(ok ? 12 : [20, 40, 20]);
       if (ok) correct++; else if (q.word) { wrongHere.push(q.word); progress.wrong[q.word] = (progress.wrong[q.word] || 0) + 1; }
       $app.querySelectorAll('.opt').forEach(b => {
         const kk = +b.dataset.k; b.disabled = true;
         if (kk === q.a) b.classList.add('correct'); else if (kk === k) b.classList.add('wrong');
       });
-      document.getElementById('fb').innerHTML = `<div class="feedback"><b>${ok ? 'Doğru!' : 'Yanlış.'}</b> ${esc(q.e || '')}</div>
+      document.getElementById('fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Doğru' : 'Yanlış'}</b> ${esc(q.e || '')}</div>
         <div class="row" style="margin-top:12px"><button class="btn primary" id="next">${i + 1 < qs.length ? 'Sonraki' : 'Bitir'}</button></div>`;
       document.getElementById('next').addEventListener('click', () => { i++; i < qs.length ? draw() : finish(); });
       document.getElementById('next').focus();
@@ -416,6 +498,15 @@
         <div class="row"><a class="btn primary" href="#/day/${n}">Güne dön</a><a class="btn" href="#/quiz/${n}/${type}?r=${Date.now()}">Tekrar çöz</a></div>
       </section>`;
     };
+    // Klavye: A–E ya da 1–5 ile işaretle, Enter ile devam et.
+    const onKey = e => {
+      if (!location.hash.startsWith(`#/quiz/${n}/${type}`)) { document.removeEventListener('keydown', onKey); return; }
+      if (e.target.closest('input, textarea')) return;
+      const k = 'abcde'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcde'.indexOf(e.key.toLowerCase()) : '12345'.indexOf(e.key);
+      if (!answered && k >= 0 && k < qs[i].o.length) { e.preventDefault(); pick(k); }
+      else if (answered && e.key === 'Enter' && document.activeElement?.id !== 'next') { e.preventDefault(); document.getElementById('next')?.click(); }
+    };
+    document.addEventListener('keydown', onKey);
     draw();
   }
 
@@ -442,7 +533,7 @@
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
     document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; route(); });
-    $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themePref); route(); }));
+    $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', e => { const r = b.getBoundingClientRect(); switchTheme(b.dataset.themePref, r.left + r.width / 2, r.top + r.height / 2); }));
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
@@ -593,7 +684,13 @@
       if (!user && !location.hash.startsWith('#/login')) location.hash = '#/login';
     }
     loadLocal();
-    window.addEventListener('hashchange', route);
+    // Sayfalar arası kısa geçiş; tema geçişiyle çakışmaz.
+    window.addEventListener('hashchange', () => {
+      if (!document.startViewTransition || reducedMotion() || document.documentElement.classList.contains('theme-vt')) { route(); return; }
+      document.documentElement.classList.add('nav-vt');
+      document.startViewTransition(route).finished.finally(() => document.documentElement.classList.remove('nav-vt'));
+    });
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     route();
     const inQuiz = () => location.hash.startsWith('#/quiz/');
     await loadRemote();
