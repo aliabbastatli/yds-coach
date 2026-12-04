@@ -53,9 +53,17 @@ def sb(method, path, body=None, prefer=None):
         headers["Prefer"] = prefer
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(f"{SB_URL}{path}", data=data, method=method, headers=headers)
-    with urllib.request.urlopen(req, timeout=30) as r:
-        raw = r.read().decode()
-        return json.loads(raw) if raw else None
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            raw = r.read().decode()
+            return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode()[:400]
+        hint = ""
+        if e.code in (401, 403):
+            hint = (" -> SUPABASE_SECRET_KEY secret'ı 'sb_secret_…' (ya da eski 'service_role') anahtarı mı, "
+                    "publishable key değil mi? 'permission denied' yazıyorsa tablo yetkileri (GRANT) eksik.")
+        sys.exit(f"Supabase {method} {path.split('?')[0]} -> HTTP {e.code}: {detail}{hint}")
 
 
 def progress_of(user_ids):
