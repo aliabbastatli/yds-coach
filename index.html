@@ -23,7 +23,17 @@
 <body class="locked">
   <header class="topbar">
     <a href="#/" class="brand"><span class="brand-mark" aria-hidden="true"></span>YDS Coach</a>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="Temayı değiştir"></button>
+    <div class="top-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Temayı değiştir"></button>
+      <div class="account" id="account">
+        <button class="avatar" id="avatarBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="accountMenu" aria-label="Hesap menüsü"></button>
+        <div class="menu" id="accountMenu" role="menu" hidden>
+          <div class="menu-head"><span class="menu-label">Giriş yapan hesap</span><b id="menuEmail"></b></div>
+          <a href="#/settings" role="menuitem" class="menu-item">Ayarlar ve hatırlatmalar</a>
+          <button type="button" role="menuitem" class="menu-item danger" id="menuLogout">Çıkış yap</button>
+        </div>
+      </div>
+    </div>
   </header>
   <nav class="tabs" aria-label="Ana menü">
     <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" class="fill"/></svg><span>Bugün</span></a>

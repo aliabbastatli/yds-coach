@@ -529,14 +529,14 @@
       <section class="card">
         <h2 class="card-title">Hesap</h2>
         ${user ? `<p>Giriş yapıldı: <b>${esc(user.email)}</b></p><p class="note">İlerlemen Supabase’te saklanıyor. Hangi cihazdan girersen gir aynı veriyi görürsün.</p>
-          <div class="row"><button class="btn" id="syncNow">Şimdi senkronla</button><button class="btn" id="logout">Çıkış yap</button></div>`
+          <div class="row"><button class="btn ghost" id="syncNow">Şimdi senkronla</button><button class="btn danger" id="logout">Çıkış yap</button></div>`
         : cloudReady() ? `<p class="note">Giriş yapmadın. İlerleme sadece bu cihazda.</p><a class="btn primary" href="#/login">Giriş yap</a>`
         : `<p class="note">Supabase ayarı henüz yapılmadı (config.js). İlerleme sadece bu cihazda tutuluyor.</p>`}
       </section>
       <section class="card"><h2 class="card-title">Yedek</h2>
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
-    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; route(); });
+    document.getElementById('logout')?.addEventListener('click', logout);
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', e => { const r = b.getBoundingClientRect(); switchTheme(b.dataset.themePref, r.left + r.width / 2, r.top + r.height / 2); }));
     renderReminders();
     document.getElementById('export').addEventListener('click', () => {
@@ -710,6 +710,36 @@
     step1();
   }
 
+  // ---------- hesap menüsü + çıkış ----------
+  async function logout() {
+    closeMenu();
+    try { await sb?.auth.signOut(); } catch { /* ağ yoksa da yerelde çık */ }
+    user = null; loadLocal();
+    toast('Çıkış yapıldı', 'ok', 1600);
+    location.hash = '#/login'; route();
+  }
+  const $menu = document.getElementById('accountMenu');
+  const $avatar = document.getElementById('avatarBtn');
+  function closeMenu() { if ($menu && !$menu.hidden) { $menu.hidden = true; $avatar.setAttribute('aria-expanded', 'false'); } }
+  function updateAccount() {
+    const box = document.getElementById('account');
+    if (!box) return;
+    box.hidden = !user;
+    if (!user) { closeMenu(); return; }
+    $avatar.textContent = (user.email || '?')[0].toUpperCase();
+    document.getElementById('menuEmail').textContent = user.email;
+  }
+  $avatar?.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = $menu.hidden;
+    $menu.hidden = !open; $avatar.setAttribute('aria-expanded', String(open));
+    if (open) $menu.querySelector('.menu-item')?.focus();
+  });
+  document.getElementById('menuLogout')?.addEventListener('click', logout);
+  $menu?.addEventListener('click', e => { if (e.target.closest('a')) closeMenu(); });
+  document.addEventListener('click', e => { if (!e.target.closest('#account')) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $menu && !$menu.hidden) { closeMenu(); $avatar.focus(); } });
+
   // ---------- router ----------
   function route() {
     const h = location.hash.replace(/^#/, '').split('?')[0] || '/';
@@ -718,6 +748,7 @@
     const num = x => Math.min(Math.max(parseInt(x, 10) || 1, 1), PLAN.days.length);
     const locked = !user;   // giriş yapmadan hiçbir sayfa açılmaz
     document.body.classList.toggle('locked', locked);
+    updateAccount();
     if (locked) { if (parts[0] !== 'login') history.replaceState(null, '', location.pathname + '#/login'); viewLogin(); window.scrollTo(0, 0); return; }
     if (!parts.length) viewHome();
     else if (parts[0] === 'plan') viewPlan();

@@ -383,3 +383,33 @@ input[type=time]:disabled { opacity: .45; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { min-width: 46px; min-height: 40px; padding: 0 10px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
 .chip[aria-pressed="true"] { background: var(--form-soft); border-color: var(--form); color: var(--form); }
+
+/* hesap menüsü */
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.account { position: relative; }
+.account[hidden] { display: none; }
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--form); cursor: pointer;
+  background: var(--form-soft); color: var(--form); font: inherit; font-size: 16px; font-weight: 800;
+  display: grid; place-items: center; transition: transform .12s ease;
+}
+.avatar:active { transform: scale(.95); }
+.menu {
+  position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: 260px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 6px;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .35); transform-origin: top right;
+  animation: menu-in .16s cubic-bezier(.2,.8,.2,1);
+}
+.menu[hidden] { display: none; }
+@keyframes menu-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.menu-head { padding: 10px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 4px; display: flex; flex-direction: column; gap: 2px; }
+.menu-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.menu-head b { font-size: 14px; word-break: break-all; }
+.menu-item {
+  display: flex; align-items: center; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+}
+.menu-item:hover, .menu-item:focus-visible { background: var(--paper); }
+.menu-item.danger { color: var(--form); }
+.btn.danger { background: var(--form-soft); color: var(--form); }
+body.locked .account { display: none; }
