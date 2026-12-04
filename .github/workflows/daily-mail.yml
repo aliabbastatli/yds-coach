@@ -1,0 +1,32 @@
+name: Günlük YDS maili
+
+on:
+  schedule:
+    - cron: "47 5 * * *"   # 08:47 İstanbul: sabah maili
+    - cron: "43 17 * * *"  # 20:43 İstanbul: gün bitmediyse hatırlatma
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "morning veya evening"
+        default: "morning"
+
+jobs:
+  mail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Maili gönder
+        env:
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SITE_URL: https://aliabbastatli.github.io/yds-coach/
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "43 17 * * *" ]; then MODE=evening; else MODE=morning; fi
+          fi
+          python scripts/send_mail.py "$MODE"

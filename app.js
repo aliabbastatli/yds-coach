@@ -1,0 +1,459 @@
+/* YDS Coach — kişisel YDS çalışma uygulaması (GitHub Pages + GitHub API senkron) */
+(() => {
+  'use strict';
+
+  const DEFAULT_REPO = 'aliabbastatli/yds-coach';
+  const PROGRESS_PATH = 'progress/progress.json';
+  const LS = {
+    token: 'ydsc.token', repo: 'ydsc.repo', progress: 'ydsc.progress', dirty: 'ydsc.dirty',
+  };
+  const TZ = 'Europe/Istanbul';
+
+  let PLAN = null, SETS = null, QUESTIONS = {};
+  let progress = { version: 1, days: {}, wrong: {} };
+  let remoteSha = null;
+  let saveTimer = null;
+
+  const $app = document.getElementById('app');
+  const $sync = document.getElementById('sync');
+
+  // ---------- storage helpers ----------
+  const ls = {
+    get(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
+    del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
+  };
+  const token = () => ls.get(LS.token, '');
+  const repo = () => ls.get(LS.repo, DEFAULT_REPO);
+
+  function setSync(msg) { $sync.textContent = msg || ''; }
+
+  function b64EncodeUtf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64) {
+    const bin = atob(b64.replace(/\n/g, ''));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function gh(path, opts = {}) {
+    const res = await fetch(`https://api.github.com/repos/${repo()}/${path}`, {
+      ...opts,
+      headers: {
+        'Accept': 'application/vnd.github+json',
+        'Authorization': `Bearer ${token()}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(opts.headers || {}),
+      },
+      cache: 'no-store',
+    });
+    return res;
+  }
+
+  function mergeProgress(a, b) {
+    const out = { version: 1, days: { ...a.days }, wrong: { ...a.wrong } };
+    for (const [d, v] of Object.entries(b.days || {})) {
+      const cur = out.days[d] || {};
+      out.days[d] = {
+        ...v, ...cur,
+        done: !!(cur.done || v.done),
+        doneAt: cur.doneAt || v.doneAt,
+        scores: { ...(v.scores || {}), ...(cur.scores || {}) },
+      };
+    }
+    for (const [w, n] of Object.entries(b.wrong || {})) out.wrong[w] = Math.max(out.wrong[w] || 0, n);
+    return out;
+  }
+
+  async function loadRemote() {
+    if (!token()) { setSync('Sadece bu cihazda kaydediliyor. Senkron için Ayarlar’a token gir.'); return; }
+    setSync('GitHub ile senkronize ediliyor…');
+    try {
+      const res = await gh(`contents/${PROGRESS_PATH}`);
+      if (res.status === 404) { remoteSha = null; setSync('Uzak kayıt yok, ilk kayıtta oluşturulacak.'); return; }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      remoteSha = j.sha;
+      const remote = JSON.parse(b64DecodeUtf8(j.content));
+      progress = ls.get(LS.dirty) ? mergeProgress(progress, remote) : mergeProgress(remote, progress);
+      saveLocal();
+      if (ls.get(LS.dirty)) scheduleSave(0);
+      setSync('Senkron ✓');
+    } catch (e) {
+      setSync(`Senkron hatası: ${e.message}. Değişiklikler cihazda tutuluyor.`);
+    }
+  }
+
+  function saveLocal() { ls.set(LS.progress, JSON.stringify(progress)); }
+
+  function scheduleSave(delay = 1200) {
+    saveLocal();
+    ls.set(LS.dirty, '1');
+    if (!token()) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(pushRemote, delay);
+  }
+
+  async function pushRemote(attempt = 0) {
+    setSync('Kaydediliyor…');
+    try {
+      const body = {
+        message: `ilerleme: ${todayISO()}`,
+        content: b64EncodeUtf8(JSON.stringify(progress, null, 1)),
+        ...(remoteSha ? { sha: remoteSha } : {}),
+      };
+      const res = await gh(`contents/${PROGRESS_PATH}`, { method: 'PUT', body: JSON.stringify(body) });
+      if ((res.status === 409 || res.status === 422) && attempt < 2) {
+        await loadRemote();
+        return pushRemote(attempt + 1);
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const j = await res.json();
+      remoteSha = j.content.sha;
+      ls.del(LS.dirty);
+      setSync('Kaydedildi ✓');
+    } catch (e) {
+      setSync(`Kaydedilemedi (${e.message}). Cihazda duruyor, sonra tekrar denenecek.`);
+    }
+  }
+
+  // ---------- dates ----------
+  function todayISO() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  }
+  function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+  function todayDayNo() {
+    const n = daysBetween(PLAN.start, todayISO()) + 1;
+    return Math.min(Math.max(n, 1), PLAN.days.length);
+  }
+  const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  function fmtDate(iso) {
+    const d = new Date(iso + 'T12:00:00');
+    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()} ${GUN[d.getDay()]}`;
+  }
+
+  // ---------- helpers ----------
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dayInfo = n => PLAN.days[n - 1];
+  const dayProg = n => (progress.days[n] ||= { done: false, scores: {} });
+  const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const sample = (arr, k) => shuffle(arr).slice(0, k);
+  const allWords = () => Object.values(SETS).flatMap(s => s.words);
+  function setWords(no) { return no ? (SETS[String(no)]?.words || []) : []; }
+
+  function streak() {
+    let s = 0;
+    for (let n = todayDayNo(); n >= 1; n--) {
+      if (progress.days[n]?.done) s++;
+      else if (n === todayDayNo()) continue;
+      else break;
+    }
+    return s;
+  }
+  function doneCount() { return Object.values(progress.days).filter(d => d.done).length; }
+  function missedCount() {
+    let m = 0;
+    for (let n = 1; n < todayDayNo(); n++) if (!progress.days[n]?.done) m++;
+    return m;
+  }
+
+  // ---------- quiz builders ----------
+  function mcqMeaning(word, pool) {
+    const others = sample(pool.filter(x => x.m !== word.m && x.w !== word.w), 4).map(x => x.m);
+    const opts = shuffle([word.m, ...others]);
+    return { q: `"${word.w}" (${word.t}) ne demek?`, o: opts, a: opts.indexOf(word.m), e: `${word.w} = ${word.m} · kalıp: ${word.k}`, word: word.w };
+  }
+  function mcqWord(word, pool) {
+    const same = pool.filter(x => x.t === word.t && x.w !== word.w);
+    const others = sample(same.length >= 4 ? same : pool.filter(x => x.w !== word.w), 4).map(x => x.w);
+    const opts = shuffle([word.w, ...others]);
+    return { q: `İngilizcesi hangisi? "${word.m}"`, o: opts, a: opts.indexOf(word.w), e: `${word.m} = ${word.w} · kalıp: ${word.k}`, word: word.w };
+  }
+  function blankPattern(word) {
+    const base = word.w.split(' ')[0].toLowerCase();
+    const stem = base.length > 4 ? base.slice(0, base.length - (base.endsWith('e') ? 1 : 0)) : base;
+    const re = new RegExp(`\\b${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[a-z]*`, 'i');
+    if (word.t === 'phr v' || word.t === 'conj' || word.t === 'prep') return null;
+    if (!re.test(word.k)) return null;
+    return word.k.replace(re, '______');
+  }
+  function mcqPattern(word, pool) {
+    const blank = blankPattern(word);
+    if (!blank) return null;
+    const same = pool.filter(x => x.t === word.t && x.w !== word.w);
+    const others = sample(same.length >= 4 ? same : pool.filter(x => x.w !== word.w), 4).map(x => x.w);
+    const opts = shuffle([word.w, ...others]);
+    return { q: `Kalıbı tamamla: "${blank}"`, o: opts, a: opts.indexOf(word.w), e: `${word.k} → ${word.m}`, word: word.w };
+  }
+
+  function buildQuiz(n, type) {
+    const info = dayInfo(n);
+    const pool = allWords();
+    const own = setWords(info.set);
+    if (type === 'kelime') return shuffle(own).map((w, i) => (i % 2 ? mcqWord(w, pool) : mcqMeaning(w, pool)));
+    if (type === 'kalip') return shuffle(own).map(w => mcqPattern(w, pool)).filter(Boolean);
+    if (type === 'tekrar') {
+      const rev = info.reviewDays.flatMap(d => setWords(dayInfo(d).set));
+      const wrong = Object.entries(progress.wrong).sort((a, b) => b[1] - a[1]).slice(0, 8)
+        .map(([w]) => pool.find(x => x.w === w)).filter(Boolean);
+      const learned = PLAN.days.slice(0, n - 1).flatMap(d => setWords(d.set));
+      let items = [...new Map([...wrong, ...sample(rev, 14)].map(w => [w.w, w])).values()];
+      if (items.length < 10) items = [...items, ...sample(learned.filter(w => !items.includes(w)), 15 - items.length)];
+      return shuffle(items).slice(0, 20).map((w, i) => (i % 2 ? mcqMeaning(w, pool) : mcqWord(w, pool)));
+    }
+    if (type === 'gramer') return (QUESTIONS[n]?.grammar || []).slice();
+    if (type === 'okuma') return (QUESTIONS[n]?.reading?.questions || []).slice();
+    return [];
+  }
+
+  function tasksFor(n) {
+    const info = dayInfo(n);
+    const t = [];
+    if (info.set) t.push({ type: 'kelime', title: `Yeni kelimeler (Set ${info.set})`, sub: `${setWords(info.set).length} kelime · ${info.setLabel}` });
+    if (info.set) t.push({ type: 'kalip', title: 'Kalıp testi', sub: 'Kelimeyi kalıbın içinde bul' });
+    if (n > 1) t.push({ type: 'tekrar', title: 'Tekrar testi', sub: info.reviewDays.length ? `Gün ${info.reviewDays.join(', ')} + hatalı kelimeler` : 'Önceki kelimeler + hatalı kelimeler' });
+    if (QUESTIONS[n]?.grammar?.length) t.push({ type: 'gramer', title: 'Gramer & kelime soruları', sub: `${QUESTIONS[n].grammar.length} YDS tipi soru` });
+    if (QUESTIONS[n]?.reading) t.push({ type: 'okuma', title: `Okuma: ${QUESTIONS[n].reading.title}`, sub: `${QUESTIONS[n].reading.questions.length} soru` });
+    return t;
+  }
+
+  // ---------- views ----------
+  function viewHome() {
+    const n = todayDayNo();
+    const before = daysBetween(PLAN.start, todayISO()) < 0;
+    const examLeft = daysBetween(todayISO(), PLAN.exam);
+    $app.innerHTML = `
+      ${before ? `<div class="warn">Program ${fmtDate(PLAN.start)} günü başlıyor.</div>` : ''}
+      <div class="stats" style="margin-top:8px">
+        <div class="stat"><b>${doneCount()}</b><span>tamamlanan gün</span></div>
+        <div class="stat"><b>${streak()}</b><span>seri (gün)</span></div>
+        <div class="stat"><b>${Math.max(examLeft, 0)}</b><span>sınava gün</span></div>
+      </div>
+      ${missedCount() ? `<p class="warn" style="margin-top:10px">${missedCount()} geçmiş gün tamamlanmamış. Plan sayfasından kırmızı günlere bakabilirsin.</p>` : ''}
+      ${dayCard(n, true)}`;
+    bindDayCard(n);
+  }
+
+  function dayCard(n, hero = false) {
+    const info = dayInfo(n);
+    const p = progress.days[n] || { scores: {} };
+    const tasks = tasksFor(n);
+    const tlist = tasks.map(t => {
+      const s = p.scores?.[t.type];
+      return `<a class="task ${s ? 'ok' : ''}" href="#/quiz/${n}/${t.type}">
+        <div><div class="t-title">${s ? '✓ ' : ''}${esc(t.title)}</div><div class="t-sub">${esc(t.sub)}</div></div>
+        <span class="pill ${s ? 'green' : ''}">${s ? `${s.c}/${s.t}` : 'Başla'}</span></a>`;
+    }).join('');
+    return `<section class="card ${hero ? 'hero' : ''}">
+      <div class="row"><span class="pill">Gün ${n}</span><span class="pill ${info.phase.startsWith('3') ? 'orange' : info.phase.startsWith('2') ? 'green' : ''}">Faz ${esc(info.phase)}</span><span class="muted">${fmtDate(info.date)}</span></div>
+      <div class="topic">${esc(info.topic)}</div>
+      ${info.note ? `<p class="pill red">★ ${esc(info.note)}</p>` : ''}
+      <p class="muted">${info.set ? `Kelime: Set ${info.set} · ${esc(info.setLabel)}` : 'Yeni kelime yok, tekrar günü'}${info.reviewDays.length ? ` · Tekrar: Gün ${info.reviewDays.join(', ')}` : ''}${info.questionCount ? ` · Hedef soru: ${info.questionCount}` : ''}</p>
+      ${info.set ? `<p><a class="btn" href="#/day/${n}/words">Kelime listesini aç</a></p>` : ''}
+      <h2>Bugünün antrenmanı</h2>
+      <div class="tasks">${tlist || '<p class="muted">Bu gün için uygulama içi test yok. Plandaki çalışmayı kitabından/denemenden yap.</p>'}</div>
+      ${!QUESTIONS[n] && info.questionCount ? `<p class="note">Bu günün gramer/soru tipi soruları henüz eklenmedi. Konuyu kaynağından çalış, doğru sayını aşağıya yaz.</p>
+        <label for="manual">Kitap/deneme doğru sayısı (hedef ${info.questionCount})</label>
+        <div class="row"><input id="manual" type="text" inputmode="numeric" style="max-width:120px" value="${esc(p.scores?.manual?.c ?? '')}"><span class="muted">/ ${info.questionCount}</span><button class="btn" id="saveManual">Kaydet</button></div>` : ''}
+      <div class="row" style="margin-top:16px">
+        <button class="btn ${p.done ? 'done' : 'primary'}" id="toggleDone">${p.done ? '✓ Gün tamamlandı' : 'Günü tamamladım'}</button>
+        ${n > 1 ? `<a class="btn" href="#/day/${n - 1}">← Gün ${n - 1}</a>` : ''}
+        ${n < PLAN.days.length ? `<a class="btn" href="#/day/${n + 1}">Gün ${n + 1} →</a>` : ''}
+      </div>
+    </section>`;
+  }
+
+  function bindDayCard(n) {
+    document.getElementById('toggleDone')?.addEventListener('click', () => {
+      const p = dayProg(n);
+      p.done = !p.done;
+      p.doneAt = p.done ? new Date().toISOString() : null;
+      scheduleSave(); route();
+    });
+    document.getElementById('saveManual')?.addEventListener('click', () => {
+      const v = parseInt(document.getElementById('manual').value, 10);
+      if (Number.isNaN(v)) return;
+      dayProg(n).scores.manual = { c: v, t: dayInfo(n).questionCount, at: new Date().toISOString() };
+      scheduleSave(); route();
+    });
+  }
+
+  function viewDay(n) {
+    $app.innerHTML = `<p><a href="#/plan">← Plan</a></p>${dayCard(n, n === todayDayNo())}`;
+    bindDayCard(n);
+  }
+
+  function viewWordsOfDay(n) {
+    const info = dayInfo(n);
+    const ws = setWords(info.set);
+    $app.innerHTML = `<p><a href="#/day/${n}">← Gün ${n}</a></p>
+      <h1>Set ${info.set} · ${esc(info.setLabel)}</h1>
+      <p class="muted">Türkçeleri gizleyip kendini test et. Gizliyken bir satıra dokununca anlamı açılır.</p>
+      <div class="row"><button class="btn" id="hide">Türkçeyi gizle / göster</button></div>
+      <table class="words" id="wt"><thead><tr><th>#</th><th>Kelime</th><th>Kalıp</th><th>Türkçesi</th></tr></thead><tbody>
+      ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
+      </tbody></table>`;
+    const wt = document.getElementById('wt');
+    document.getElementById('hide').addEventListener('click', () => { wt.classList.toggle('hide-tr'); wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
+    wt.addEventListener('click', e => { const td = e.target.closest('td.tr'); if (td && wt.classList.contains('hide-tr')) td.classList.toggle('show'); });
+  }
+
+  function viewPlan() {
+    const today = todayDayNo();
+    let html = `<h1>115 günlük plan</h1><p class="muted">Yeşil: tamamlandı · Kırmızı: geçmiş ve yapılmamış · Mavi çerçeve: bugün. Bir güne dokunarak aç.</p>`;
+    for (let w = 0; w < Math.ceil(PLAN.days.length / 7); w++) {
+      html += `<div class="weekrow">${w + 1}. hafta · Faz ${esc(PLAN.days[w * 7].phase)}</div><div class="grid">`;
+      for (const d of PLAN.days.slice(w * 7, w * 7 + 7)) {
+        const done = progress.days[d.day]?.done;
+        const cls = ['cell', done ? 'done' : '', d.day === today ? 'today' : '', !done && d.day < today ? 'missed' : '', /DENEME|SINAV|TEKRAR|FAZ/.test(d.topic) ? 'special' : ''].join(' ');
+        html += `<a class="${cls}" href="#/day/${d.day}" title="${esc(d.topic)}">${done ? '✓' : d.day}<small>${d.date.slice(8, 10)}.${d.date.slice(5, 7)}</small></a>`;
+      }
+      html += `</div>`;
+    }
+    $app.innerHTML = html;
+  }
+
+  function viewAllWords() {
+    const upto = todayDayNo();
+    const learned = PLAN.days.slice(0, upto).filter(d => d.set).map(d => ({ day: d.day, set: d.set }));
+    const rows = learned.flatMap(({ day, set }) => setWords(set).map(w => ({ ...w, day })));
+    const wrongList = Object.entries(progress.wrong).sort((a, b) => b[1] - a[1]).slice(0, 30);
+    $app.innerHTML = `<h1>Kelimelerim</h1>
+      <p class="muted">Bugüne kadar ${rows.length} kelime. Yanlış yaptıkların tekrar testinde öncelikli çıkar.</p>
+      ${wrongList.length ? `<h2>En çok yanlış yaptıkların</h2><p>${wrongList.map(([w, c]) => `<span class="pill red" style="margin:2px">${esc(w)} ×${c}</span>`).join(' ')}</p>` : ''}
+      <label for="q">Ara</label><input id="q" type="search" placeholder="kelime ya da Türkçe">
+      <table class="words"><thead><tr><th>Kelime</th><th>Türkçesi</th><th>Gün</th></tr></thead><tbody id="tb"></tbody></table>`;
+    const tb = document.getElementById('tb');
+    const render = (f = '') => {
+      const s = f.toLowerCase();
+      tb.innerHTML = rows.filter(r => !s || r.w.toLowerCase().includes(s) || r.m.toLowerCase().includes(s))
+        .map(r => `<tr><td><span class="w">${esc(r.w)}</span> <span class="ty">(${esc(r.t)})</span><br><span class="muted">${esc(r.k)}</span></td><td>${esc(r.m)}</td><td class="muted">${r.day}</td></tr>`).join('');
+    };
+    render();
+    document.getElementById('q').addEventListener('input', e => render(e.target.value));
+  }
+
+  function viewQuiz(n, type) {
+    const qs = buildQuiz(n, type);
+    if (!qs.length) { $app.innerHTML = `<p>Bu test için soru yok.</p><a class="btn" href="#/day/${n}">Geri</a>`; return; }
+    const title = tasksFor(n).find(t => t.type === type)?.title || 'Test';
+    const reading = type === 'okuma' ? QUESTIONS[n].reading : null;
+    let i = 0, correct = 0, answered = false;
+    const wrongHere = [];
+
+    const draw = () => {
+      const q = qs[i];
+      $app.innerHTML = `<p><a href="#/day/${n}">← Gün ${n}</a></p>
+        <section class="card quiz">
+          <div class="row" style="justify-content:space-between"><b>${esc(title)}</b><span class="muted">${i + 1} / ${qs.length}</span></div>
+          <div class="progressbar" aria-hidden="true"><div style="width:${(i / qs.length) * 100}%"></div></div>
+          ${reading ? `<details ${i === 0 ? 'open' : ''} style="margin-top:12px"><summary><b>Metni göster</b></summary><p class="reading">${esc(reading.text)}</p></details>` : ''}
+          <div class="q">${esc(q.q)}</div>
+          <div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}">${String.fromCharCode(65 + k)}) ${esc(o)}</button>`).join('')}</div>
+          <div id="fb"></div>
+        </section>`;
+      answered = false;
+      $app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => pick(+b.dataset.k)));
+    };
+
+    const pick = k => {
+      if (answered) return;
+      answered = true;
+      const q = qs[i];
+      const ok = k === q.a;
+      if (ok) correct++; else if (q.word) { wrongHere.push(q.word); progress.wrong[q.word] = (progress.wrong[q.word] || 0) + 1; }
+      $app.querySelectorAll('.opt').forEach(b => {
+        const kk = +b.dataset.k; b.disabled = true;
+        if (kk === q.a) b.classList.add('correct'); else if (kk === k) b.classList.add('wrong');
+      });
+      document.getElementById('fb').innerHTML = `<div class="feedback"><b>${ok ? 'Doğru!' : 'Yanlış.'}</b> ${esc(q.e || '')}</div>
+        <div class="row" style="margin-top:12px"><button class="btn primary" id="next">${i + 1 < qs.length ? 'Sonraki' : 'Bitir'}</button></div>`;
+      document.getElementById('next').addEventListener('click', () => { i++; i < qs.length ? draw() : finish(); });
+      document.getElementById('next').focus();
+    };
+
+    const finish = () => {
+      const p = dayProg(n);
+      const prev = p.scores[type];
+      p.scores[type] = { c: correct, t: qs.length, at: new Date().toISOString(), best: Math.max(correct, prev?.best || 0) };
+      if (tasksFor(n).every(t => p.scores[t.type]) && !p.done) { p.done = true; p.doneAt = new Date().toISOString(); }
+      scheduleSave();
+      $app.innerHTML = `<section class="card">
+        <h1>${correct} / ${qs.length}</h1>
+        <p class="muted">${esc(title)} · Gün ${n}</p>
+        ${wrongHere.length ? `<p>Tekrar listesine eklenenler: ${[...new Set(wrongHere)].map(w => `<span class="pill red" style="margin:2px">${esc(w)}</span>`).join(' ')}</p>` : '<p>Hepsi doğru, harika!</p>'}
+        ${p.done ? '<p class="pill green">Günün tüm testleri bitti, gün tamamlandı olarak işaretlendi ✓</p>' : ''}
+        <div class="row"><a class="btn primary" href="#/day/${n}">Güne dön</a><a class="btn" href="#/quiz/${n}/${type}?r=${Date.now()}">Tekrar çöz</a></div>
+      </section>`;
+    };
+    draw();
+  }
+
+  function viewSettings() {
+    $app.innerHTML = `<h1>Ayarlar</h1>
+      <section class="card">
+        <h2 style="margin-top:0">GitHub senkronu</h2>
+        <p class="note">İlerlemen <code>${esc(repo())}</code> reposundaki <code>${PROGRESS_PATH}</code> dosyasına yazılır. Böylece telefon ve bilgisayar aynı veriyi görür, günlük mail de hangi gündesin bilir.</p>
+        <label for="repo">Repo (kullanıcı/repo)</label><input id="repo" type="text" value="${esc(repo())}" autocomplete="off">
+        <label for="tok">Fine-grained token</label><input id="tok" type="password" value="${esc(token())}" autocomplete="off" placeholder="github_pat_…">
+        <p class="note">Sadece bu repo için “Contents: Read and write” yetkili bir fine-grained token oluştur. Token yalnızca bu cihazın tarayıcısında saklanır, kimseyle paylaşma.</p>
+        <div class="row"><button class="btn primary" id="save">Kaydet ve senkronla</button><button class="btn" id="clear">Token’ı sil</button></div>
+        <p id="res" class="note"></p>
+      </section>
+      <section class="card"><h2 style="margin-top:0">Yedek</h2>
+        <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
+    document.getElementById('save').addEventListener('click', async () => {
+      ls.set(LS.repo, document.getElementById('repo').value.trim() || DEFAULT_REPO);
+      ls.set(LS.token, document.getElementById('tok').value.trim());
+      const r = document.getElementById('res');
+      r.textContent = 'Kontrol ediliyor…';
+      const res = await gh('').catch(() => null);
+      if (!res || !res.ok) { r.textContent = `Repoya erişilemedi (${res ? res.status : 'ağ hatası'}). Token ve repo adını kontrol et.`; return; }
+      await loadRemote();
+      scheduleSave(0);
+      r.textContent = 'Bağlantı tamam ✓';
+    });
+    document.getElementById('clear').addEventListener('click', () => { ls.del(LS.token); route(); });
+    document.getElementById('export').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
+      a.download = `yds-progress-${todayISO()}.json`; a.click();
+    });
+  }
+
+  // ---------- router ----------
+  function route() {
+    const h = location.hash.replace(/^#/, '').split('?')[0] || '/';
+    const parts = h.split('/').filter(Boolean);
+    document.querySelectorAll('.topbar nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + (parts[0] || '')));
+    const num = x => Math.min(Math.max(parseInt(x, 10) || 1, 1), PLAN.days.length);
+    if (!parts.length) viewHome();
+    else if (parts[0] === 'plan') viewPlan();
+    else if (parts[0] === 'words') viewAllWords();
+    else if (parts[0] === 'settings') viewSettings();
+    else if (parts[0] === 'day' && parts[2] === 'words') viewWordsOfDay(num(parts[1]));
+    else if (parts[0] === 'day') viewDay(num(parts[1]));
+    else if (parts[0] === 'quiz') viewQuiz(num(parts[1]), parts[2]);
+    else viewHome();
+    window.scrollTo(0, 0);
+  }
+
+  async function init() {
+    try { progress = JSON.parse(ls.get(LS.progress, '')) || progress; } catch { /* first run */ }
+    const [plan, sets, questions] = await Promise.all(['data/plan.json', 'data/sets.json', 'data/questions.json']
+      .map(u => fetch(u, { cache: 'no-cache' }).then(r => r.json())));
+    PLAN = plan; SETS = sets; QUESTIONS = questions;
+    window.addEventListener('hashchange', route);
+    route();
+    const inQuiz = () => location.hash.startsWith('#/quiz/');
+    await loadRemote();
+    if (!inQuiz()) route();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadRemote().then(() => { if (!inQuiz()) route(); });
+    });
+  }
+  init().catch(e => { $app.innerHTML = `<p class="warn">Uygulama yüklenemedi: ${esc(e.message)}</p>`; });
+})();

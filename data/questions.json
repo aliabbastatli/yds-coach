@@ -1,0 +1,25 @@
+{
+  "1": {
+    "grammar": [
+      {"q": "Water ______ at 100 degrees Celsius at sea level.", "o": ["is boiling", "boiled", "boils", "has boiled", "was boiling"], "a": 2, "e": "Genel doğru → Present Simple: boils."},
+      {"q": "Look! The children ______ in the garden despite the rain.", "o": ["play", "are playing", "played", "have played", "plays"], "a": 1, "e": "'Look!' şu an olan bir olayı gösterir → Present Continuous."},
+      {"q": "Currently, many companies ______ new ways to reduce their energy costs.", "o": ["look for", "looked for", "have looked", "are looking for", "will look"], "a": 3, "e": "'Currently' sinyali → Present Continuous."},
+      {"q": "This old car ______ to my uncle, not to me.", "o": ["is belonging", "belonged to be", "belongs", "are belonging", "belong"], "a": 2, "e": "'belong' durum fiilidir, -ing almaz. Özne tekil → belongs."},
+      {"q": "The number of people who work from home ______ steadily these days.", "o": ["is increasing", "increases", "increased", "increase", "has increase"], "a": 0, "e": "'these days' + değişen eğilim → Present Continuous. 'The number of' tekil fiil alır."},
+      {"q": "Regular exercise helps people ______ a healthy weight.", "o": ["reveal", "occur", "claim", "maintain", "indicate"], "a": 3, "e": "maintain a healthy weight = sağlıklı kiloyu korumak."},
+      {"q": "Wearing a seat belt can ______ serious injuries in a car accident.", "o": ["achieve", "prevent", "establish", "obtain", "enhance"], "a": 1, "e": "prevent injuries = yaralanmaları önlemek."},
+      {"q": "Recent studies ______ that sleep plays a key role in memory.", "o": ["avoid", "require", "reveal", "occur", "reduce"], "a": 2, "e": "Studies reveal that… = çalışmalar …ı ortaya koyuyor."},
+      {"q": "Most scientists ______ that climate change is mainly caused by human activity.", "o": ["are believing", "believes", "believe", "is believing", "believed to"], "a": 2, "e": "'believe' durum fiilidir, -ing almaz. Özne çoğul → believe."},
+      {"q": "Earthquakes usually ______ without any warning.", "o": ["provide", "occur", "consider", "ensure", "determine"], "a": 1, "e": "occur = meydana gelmek. 'usually' → Present Simple."}
+    ],
+    "reading": {
+      "title": "Sleep and Health",
+      "text": "Recent studies indicate that sleep affects almost every part of our health. Scientists claim that adults require seven to nine hours of sleep each night in order to maintain a healthy body and mind. When people sleep less, the risk of heart disease increases, and their ability to concentrate decreases. Researchers have also revealed that many memory problems occur when the brain does not get enough deep sleep. To determine the cause, they obtained data from thousands of volunteers. The results show that regular sleep can prevent many illnesses and enhance learning. Therefore, experts suggest that people should avoid using phones before bed and consider establishing a fixed bedtime. These simple habits can ensure better health and help people achieve their goals.",
+      "questions": [
+        {"q": "According to the passage, what happens when people sleep less?", "o": ["They need fewer hours of rest", "Their risk of heart disease increases", "Their memory improves", "They learn faster", "They stop using phones"], "a": 1, "e": "Metin: 'When people sleep less, the risk of heart disease increases'."},
+        {"q": "The word \"prevent\" in the passage is closest in meaning to ______.", "o": ["cause", "stop", "increase", "reveal", "require"], "a": 1, "e": "prevent = önlemek, durdurmak → stop."},
+        {"q": "Which of the following is NOT recommended in the passage?", "o": ["having a fixed bedtime", "avoiding phones before bed", "sleeping seven to nine hours", "working late at night", "getting regular sleep"], "a": 3, "e": "Geç saate kadar çalışmak metinde önerilmiyor."}
+      ]
+    }
+  }
+}

@@ -1,0 +1,1830 @@
+{
+"start": "2026-12-04",
+"exam": "2027-03-28",
+"days": [
+{
+"day": 1,
+"date": "2026-12-04",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Present Simple vs Continuous",
+"set": 1,
+"setLabel": "fiiller",
+"reviewDays": [],
+"questionCount": 10,
+"note": "Bugün başladık"
+},
+{
+"day": 2,
+"date": "2026-12-05",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Present Perfect (Simple & Continuous)",
+"set": 2,
+"setLabel": "fiiller",
+"reviewDays": [
+1
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 3,
+"date": "2026-12-06",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Past Simple vs Past Continuous",
+"set": 3,
+"setLabel": "isimler",
+"reviewDays": [
+2
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 4,
+"date": "2026-12-07",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Past Perfect · used to / would",
+"set": 4,
+"setLabel": "sıfatlar",
+"reviewDays": [
+3,
+1
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 5,
+"date": "2026-12-08",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Gelecek zamanlar (will, going to, future cont./perfect)",
+"set": 5,
+"setLabel": "zarflar",
+"reviewDays": [
+4,
+2
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 6,
+"date": "2026-12-09",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "Zaman bağlaçları (when, by the time, until, as soon as)",
+"set": 6,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+5,
+3
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 7,
+"date": "2026-12-10",
+"week": 1,
+"phase": "1 · Temel",
+"topic": "HAFTALIK TEKRAR + 30 soruluk mini test",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+6,
+4
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 8,
+"date": "2026-12-11",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Modals 1: yetenek & izin (can, could, be able to, may)",
+"set": 7,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+5,
+1
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 9,
+"date": "2026-12-12",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Modals 2: zorunluluk & tavsiye (must, have to, should, had better)",
+"set": 8,
+"setLabel": "fiiller",
+"reviewDays": [
+8,
+6,
+2
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 10,
+"date": "2026-12-13",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Modals 3: çıkarım & geçmiş modallar (must have, should have, may have)",
+"set": 9,
+"setLabel": "isimler",
+"reviewDays": [
+9,
+3
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 11,
+"date": "2026-12-14",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Passive 1: tüm zamanlarda edilgen",
+"set": 10,
+"setLabel": "fiiller",
+"reviewDays": [
+10,
+8,
+4
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 12,
+"date": "2026-12-15",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Passive 2: modal passive · causative (have/get sth done)",
+"set": 11,
+"setLabel": "sıfatlar",
+"reviewDays": [
+11,
+9,
+5
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 13,
+"date": "2026-12-16",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "Gerund & infinitive 1",
+"set": 12,
+"setLabel": "fiiller",
+"reviewDays": [
+12,
+10,
+6
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 14,
+"date": "2026-12-17",
+"week": 2,
+"phase": "1 · Temel",
+"topic": "HAFTALIK TEKRAR + 30 soruluk mini test",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+13,
+11
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 15,
+"date": "2026-12-18",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Gerund & infinitive 2: anlam değiştiren fiiller",
+"set": 13,
+"setLabel": "isimler",
+"reviewDays": [
+12,
+8
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 16,
+"date": "2026-12-19",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Relative clauses 1 (who, which, that, whose, where)",
+"set": 14,
+"setLabel": "fiiller",
+"reviewDays": [
+15,
+13,
+9,
+1
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 17,
+"date": "2026-12-20",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Relative clauses 2 (non-defining, kısaltma, prep + which)",
+"set": 15,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+16,
+10,
+2
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 18,
+"date": "2026-12-21",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Noun clauses (that, whether/if, wh-)",
+"set": 16,
+"setLabel": "sıfatlar",
+"reviewDays": [
+17,
+15,
+11,
+3
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 19,
+"date": "2026-12-22",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Conditionals 1: type 0, 1, 2",
+"set": 17,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+18,
+16,
+12,
+4
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 20,
+"date": "2026-12-23",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "Conditionals 2: type 3, mixed, unless, provided that",
+"set": 18,
+"setLabel": "fiiller",
+"reviewDays": [
+19,
+17,
+13,
+5
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 21,
+"date": "2026-12-24",
+"week": 3,
+"phase": "1 · Temel",
+"topic": "HAFTALIK TEKRAR + 30 soruluk mini test",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+20,
+18,
+6
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 22,
+"date": "2026-12-25",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Wish · if only · as if",
+"set": 19,
+"setLabel": "isimler",
+"reviewDays": [
+19,
+15
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 23,
+"date": "2026-12-26",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Bağlaçlar 1: zıtlık (although, despite, however, whereas)",
+"set": 20,
+"setLabel": "bağlaçlar",
+"reviewDays": [
+22,
+20,
+16,
+8
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 24,
+"date": "2026-12-27",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Bağlaçlar 2: sebep-sonuç (because, due to, therefore, so…that)",
+"set": 21,
+"setLabel": "bağlaçlar",
+"reviewDays": [
+23,
+17,
+9
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 25,
+"date": "2026-12-28",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Bağlaçlar 3: amaç, koşul, zaman (so that, in case, as long as, once)",
+"set": 22,
+"setLabel": "fiiller",
+"reviewDays": [
+24,
+22,
+18,
+10
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 26,
+"date": "2026-12-29",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Bağlaçlar 4: ekleme (moreover, besides, not only…but also, either/neither)",
+"set": 23,
+"setLabel": "sıfatlar",
+"reviewDays": [
+25,
+23,
+19,
+11
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 27,
+"date": "2026-12-30",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "Karşılaştırma (comparatives, the more…the more, as…as)",
+"set": 24,
+"setLabel": "fiiller",
+"reviewDays": [
+26,
+24,
+20,
+12
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 28,
+"date": "2026-12-31",
+"week": 4,
+"phase": "1 · Temel",
+"topic": "HAFTALIK TEKRAR + 30 soruluk mini test",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+27,
+25,
+13
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 29,
+"date": "2027-01-01",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Quantifiers (few/little, each/every, most, none)",
+"set": 25,
+"setLabel": "isimler",
+"reviewDays": [
+26,
+22
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 30,
+"date": "2027-01-02",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Edatlar · sıfat/fiil + edat kalıpları",
+"set": 26,
+"setLabel": "zarflar",
+"reviewDays": [
+29,
+27,
+23,
+15
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 31,
+"date": "2027-01-03",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Phrasal verbs (YDS'de en sık çıkanlar)",
+"set": 27,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+30,
+24,
+16
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 32,
+"date": "2027-01-04",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Inversion & vurgu (hardly…when, no sooner…than, it is…that)",
+"set": 28,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+31,
+29,
+25,
+17
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 33,
+"date": "2027-01-05",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Zamirler · artikeller",
+"set": 29,
+"setLabel": "fiiller",
+"reviewDays": [
+32,
+30,
+26,
+18
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 34,
+"date": "2027-01-06",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "Gramer genel tekrar: hata defterindeki zayıf konular",
+"set": 30,
+"setLabel": "sıfatlar",
+"reviewDays": [
+33,
+31,
+27,
+19
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 35,
+"date": "2027-01-07",
+"week": 5,
+"phase": "1 · Temel",
+"topic": "FAZ 1 BİTİŞ: 40 soruluk gramer testi",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+34,
+32,
+20
+],
+"questionCount": 40,
+"note": "Faz 1 bitti: hata defterine göre zayıf konuları belirle"
+},
+{
+"day": 36,
+"date": "2027-01-08",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Kelime soruları: taktik (kök, ek, collocation)",
+"set": 31,
+"setLabel": "isimler",
+"reviewDays": [
+33,
+29
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 37,
+"date": "2027-01-09",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Gramer soruları: zaman uyumu",
+"set": 32,
+"setLabel": "fiiller",
+"reviewDays": [
+36,
+34,
+30,
+22
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 38,
+"date": "2027-01-10",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Gramer soruları: edat & bağlaç",
+"set": 33,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+37,
+31,
+23
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 39,
+"date": "2027-01-11",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Cloze test 1: taktik",
+"set": 34,
+"setLabel": "fiiller",
+"reviewDays": [
+38,
+36,
+32,
+24
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 40,
+"date": "2027-01-12",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Cümle tamamlama 1: zaman & bağlaç uyumu",
+"set": 35,
+"setLabel": "sıfatlar",
+"reviewDays": [
+39,
+37,
+33,
+25
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 41,
+"date": "2027-01-13",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "Çeviri İng→Tr 1: özne-yüklem bul",
+"set": 36,
+"setLabel": "isimler",
+"reviewDays": [
+40,
+38,
+34,
+26
+],
+"questionCount": 6,
+"note": null
+},
+{
+"day": 42,
+"date": "2027-01-14",
+"week": 6,
+"phase": "2 · Soru tipleri",
+"topic": "MİNİ DENEME (30 soru, 60 dk) + analiz",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+41,
+39,
+27
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 43,
+"date": "2027-01-15",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Çeviri Tr→İng 1",
+"set": 37,
+"setLabel": "fiiller",
+"reviewDays": [
+40,
+36
+],
+"questionCount": 6,
+"note": null
+},
+{
+"day": 44,
+"date": "2027-01-16",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 1: ana fikir & başlık",
+"set": 38,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+43,
+41,
+37,
+29
+],
+"questionCount": 8,
+"note": null
+},
+{
+"day": 45,
+"date": "2027-01-17",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 2: detay & çıkarım",
+"set": 39,
+"setLabel": "fiiller",
+"reviewDays": [
+44,
+38,
+30
+],
+"questionCount": 8,
+"note": null
+},
+{
+"day": 46,
+"date": "2027-01-18",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Diyalog tamamlama",
+"set": 40,
+"setLabel": "isimler",
+"reviewDays": [
+45,
+43,
+39,
+31
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 47,
+"date": "2027-01-19",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Anlamca en yakın cümle",
+"set": 41,
+"setLabel": "sıfatlar",
+"reviewDays": [
+46,
+44,
+40,
+32
+],
+"questionCount": 8,
+"note": null
+},
+{
+"day": 48,
+"date": "2027-01-20",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf tamamlama",
+"set": 42,
+"setLabel": "fiiller",
+"reviewDays": [
+47,
+45,
+41,
+33
+],
+"questionCount": 8,
+"note": null
+},
+{
+"day": 49,
+"date": "2027-01-21",
+"week": 7,
+"phase": "2 · Soru tipleri",
+"topic": "MİNİ DENEME (30 soru, 60 dk) + analiz",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+48,
+46,
+34
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 50,
+"date": "2027-01-22",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Anlamı bozan cümle",
+"set": 43,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+47,
+43
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 51,
+"date": "2027-01-23",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Kelime soruları 2: phrasal verbs",
+"set": 44,
+"setLabel": "fiiller",
+"reviewDays": [
+50,
+48,
+44,
+36
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 52,
+"date": "2027-01-24",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Cloze test 2",
+"set": 45,
+"setLabel": "isimler",
+"reviewDays": [
+51,
+45,
+37
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 53,
+"date": "2027-01-25",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Cümle tamamlama 2",
+"set": 46,
+"setLabel": "sıfatlar",
+"reviewDays": [
+52,
+50,
+46,
+38
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 54,
+"date": "2027-01-26",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Çeviri karma 2",
+"set": 47,
+"setLabel": "fiiller",
+"reviewDays": [
+53,
+51,
+47,
+39
+],
+"questionCount": 10,
+"note": null
+},
+{
+"day": 55,
+"date": "2027-01-27",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 3: yazarın tutumu, kelime anlamı",
+"set": 48,
+"setLabel": "zarflar",
+"reviewDays": [
+54,
+52,
+48,
+40
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 56,
+"date": "2027-01-28",
+"week": 8,
+"phase": "2 · Soru tipleri",
+"topic": "MİNİ DENEME (30 soru, 60 dk) + analiz",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+55,
+53,
+41
+],
+"questionCount": 30,
+"note": null
+},
+{
+"day": 57,
+"date": "2027-01-29",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Gramer soruları karma 2",
+"set": 49,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+54,
+50
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 58,
+"date": "2027-01-30",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Diyalog + yakın anlam 2",
+"set": 50,
+"setLabel": "isimler",
+"reviewDays": [
+57,
+55,
+51,
+43
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 59,
+"date": "2027-01-31",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf tamamlama + anlamı bozan cümle 2",
+"set": 51,
+"setLabel": "fiiller",
+"reviewDays": [
+58,
+52,
+44
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 60,
+"date": "2027-02-01",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Cloze test 3",
+"set": 52,
+"setLabel": "sıfatlar",
+"reviewDays": [
+59,
+57,
+53,
+45
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 61,
+"date": "2027-02-02",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Cümle tamamlama 3",
+"set": 53,
+"setLabel": "fiiller",
+"reviewDays": [
+60,
+58,
+54,
+46
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 62,
+"date": "2027-02-03",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 4: hız (soru başı 1,5 dk)",
+"set": 54,
+"setLabel": "isimler",
+"reviewDays": [
+61,
+59,
+55,
+47
+],
+"questionCount": 12,
+"note": "YDS/1 başvurusu başladı (3–11 Şubat)"
+},
+{
+"day": 63,
+"date": "2027-02-04",
+"week": 9,
+"phase": "2 · Soru tipleri",
+"topic": "YARIM DENEME: 1–40. sorular (75 dk)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+62,
+60,
+48
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 64,
+"date": "2027-02-05",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Hata defteri analizi + zayıf konu",
+"set": 55,
+"setLabel": "fiiller",
+"reviewDays": [
+61,
+57
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 65,
+"date": "2027-02-06",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Kelime + gramer hız (soru başı 30 sn)",
+"set": 56,
+"setLabel": "phrasal verbs",
+"reviewDays": [
+64,
+62,
+58,
+50
+],
+"questionCount": 25,
+"note": null
+},
+{
+"day": 66,
+"date": "2027-02-07",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Çeviri 3",
+"set": 57,
+"setLabel": "sıfatlar",
+"reviewDays": [
+65,
+59,
+51
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 67,
+"date": "2027-02-08",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 5",
+"set": 58,
+"setLabel": "fiiller",
+"reviewDays": [
+66,
+64,
+60,
+52
+],
+"questionCount": 12,
+"note": null
+},
+{
+"day": 68,
+"date": "2027-02-09",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Diyalog · yakın anlam · paragraf tamamlama 3",
+"set": 59,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+67,
+65,
+61,
+53
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 69,
+"date": "2027-02-10",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "Anlamı bozan cümle 3 + cloze test 4",
+"set": 60,
+"setLabel": "isimler",
+"reviewDays": [
+68,
+66,
+62,
+54
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 70,
+"date": "2027-02-11",
+"week": 10,
+"phase": "2 · Soru tipleri",
+"topic": "YARIM DENEME: 41–80. sorular (100 dk)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+69,
+67,
+55
+],
+"questionCount": 40,
+"note": "YDS/1 başvurusunun SON GÜNÜ"
+},
+{
+"day": 71,
+"date": "2027-02-12",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Zayıf soru tipi çalışması 1 (hata defterine göre)",
+"set": 61,
+"setLabel": "fiiller",
+"reviewDays": [
+68,
+64
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 72,
+"date": "2027-02-13",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Cümle tamamlama 4",
+"set": 62,
+"setLabel": "sıfatlar",
+"reviewDays": [
+71,
+69,
+65,
+57
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 73,
+"date": "2027-02-14",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Paragraf 6",
+"set": 63,
+"setLabel": "fiiller",
+"reviewDays": [
+72,
+66,
+58
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 74,
+"date": "2027-02-15",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Zayıf soru tipi çalışması 2",
+"set": 64,
+"setLabel": "isimler",
+"reviewDays": [
+73,
+71,
+67,
+59
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 75,
+"date": "2027-02-16",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Kelime genel sınama: tüm setler",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+74,
+72,
+68,
+60
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 76,
+"date": "2027-02-17",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "Çeviri 4 + cloze test 5",
+"set": 65,
+"setLabel": "fiiller",
+"reviewDays": [
+73,
+69,
+61
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 77,
+"date": "2027-02-18",
+"week": 11,
+"phase": "2 · Soru tipleri",
+"topic": "YARIM DENEME: karma 40 soru (80 dk)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+76,
+74,
+62
+],
+"questionCount": 40,
+"note": "Faz 2 bitti"
+},
+{
+"day": 78,
+"date": "2027-02-19",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "Zayıf soru tipi çalışması",
+"set": 66,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+71
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 79,
+"date": "2027-02-20",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "Paragraf hız çalışması",
+"set": 67,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+78,
+76,
+72,
+64
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 80,
+"date": "2027-02-21",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "TAM DENEME 1 (80 soru, 180 dk, sınav saatinde)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+79,
+73,
+65
+],
+"questionCount": 80,
+"note": null
+},
+{
+"day": 81,
+"date": "2027-02-22",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "Deneme analizi: yanlışları hata defterine işle",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+78,
+74,
+66
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 82,
+"date": "2027-02-23",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "Cloze + cümle tamamlama hız",
+"set": 68,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+79,
+67
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 83,
+"date": "2027-02-24",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "Çeviri + diyalog hız",
+"set": 69,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+82,
+76,
+68
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 84,
+"date": "2027-02-25",
+"week": 12,
+"phase": "3 · Deneme",
+"topic": "YARIM DENEME (40 soru)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+83,
+69
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 85,
+"date": "2027-02-26",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "Zayıf soru tipi çalışması",
+"set": 70,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+82,
+78
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 86,
+"date": "2027-02-27",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "Paragraf hız çalışması",
+"set": 71,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+85,
+83,
+79,
+71
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 87,
+"date": "2027-02-28",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "TAM DENEME 2 (80 soru, 180 dk, sınav saatinde)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+86,
+72
+],
+"questionCount": 80,
+"note": null
+},
+{
+"day": 88,
+"date": "2027-03-01",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "Deneme analizi: yanlışları hata defterine işle",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+85,
+73
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 89,
+"date": "2027-03-02",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "Cloze + cümle tamamlama hız",
+"set": 72,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+86,
+82,
+74
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 90,
+"date": "2027-03-03",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "Çeviri + diyalog hız",
+"set": 73,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+89,
+83
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 91,
+"date": "2027-03-04",
+"week": 13,
+"phase": "3 · Deneme",
+"topic": "YARIM DENEME (40 soru)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+90,
+76
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 92,
+"date": "2027-03-05",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "Zayıf soru tipi çalışması",
+"set": 74,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+89,
+85
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 93,
+"date": "2027-03-06",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "Paragraf hız çalışması",
+"set": 75,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+92,
+90,
+86,
+78
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 94,
+"date": "2027-03-07",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "TAM DENEME 3 (80 soru, 180 dk, sınav saatinde)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+93,
+79
+],
+"questionCount": 80,
+"note": null
+},
+{
+"day": 95,
+"date": "2027-03-08",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "Deneme analizi: yanlışları hata defterine işle",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+92
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 96,
+"date": "2027-03-09",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "Cloze + cümle tamamlama hız",
+"set": 76,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+93,
+89
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 97,
+"date": "2027-03-10",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "Çeviri + diyalog hız",
+"set": 77,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+96,
+90,
+82
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 98,
+"date": "2027-03-11",
+"week": 14,
+"phase": "3 · Deneme",
+"topic": "YARIM DENEME (40 soru)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+97,
+83
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 99,
+"date": "2027-03-12",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "Zayıf soru tipi çalışması",
+"set": 78,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+96,
+92
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 100,
+"date": "2027-03-13",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "Paragraf hız çalışması",
+"set": 79,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+99,
+97,
+93,
+85
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 101,
+"date": "2027-03-14",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "TAM DENEME 4 (80 soru, 180 dk, sınav saatinde)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+100,
+86
+],
+"questionCount": 80,
+"note": null
+},
+{
+"day": 102,
+"date": "2027-03-15",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "Deneme analizi: yanlışları hata defterine işle",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+99
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 103,
+"date": "2027-03-16",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "Cloze + cümle tamamlama hız",
+"set": 80,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+100,
+96
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 104,
+"date": "2027-03-17",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "Çeviri + diyalog hız",
+"set": 81,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+103,
+97,
+89
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 105,
+"date": "2027-03-18",
+"week": 15,
+"phase": "3 · Deneme",
+"topic": "YARIM DENEME (40 soru)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+104,
+90
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 106,
+"date": "2027-03-19",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "Zayıf soru tipi çalışması",
+"set": 82,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+103,
+99
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 107,
+"date": "2027-03-20",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "Paragraf hız çalışması",
+"set": 83,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+106,
+104,
+100,
+92
+],
+"questionCount": 16,
+"note": null
+},
+{
+"day": 108,
+"date": "2027-03-21",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "TAM DENEME 5 (80 soru, 180 dk, sınav saatinde)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+107,
+93
+],
+"questionCount": 80,
+"note": null
+},
+{
+"day": 109,
+"date": "2027-03-22",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "Deneme analizi: yanlışları hata defterine işle",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+106
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 110,
+"date": "2027-03-23",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "Cloze + cümle tamamlama hız",
+"set": 84,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+107,
+103
+],
+"questionCount": 20,
+"note": null
+},
+{
+"day": 111,
+"date": "2027-03-24",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "Çeviri + diyalog hız",
+"set": 85,
+"setLabel": "karma (akademik)",
+"reviewDays": [
+110,
+104,
+96
+],
+"questionCount": 15,
+"note": null
+},
+{
+"day": 112,
+"date": "2027-03-25",
+"week": 16,
+"phase": "3 · Deneme",
+"topic": "YARIM DENEME (40 soru)",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+111,
+97
+],
+"questionCount": 40,
+"note": null
+},
+{
+"day": 113,
+"date": "2027-03-26",
+"week": 17,
+"phase": "3 · Deneme",
+"topic": "Hata defteri + kalıplar son okuma",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+110,
+106
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 114,
+"date": "2027-03-27",
+"week": 17,
+"phase": "3 · Deneme",
+"topic": "SINAV ÖNCESİ: hafif tekrar, erken uyu",
+"set": null,
+"setLabel": null,
+"reviewDays": [
+111,
+107,
+99
+],
+"questionCount": null,
+"note": null
+},
+{
+"day": 115,
+"date": "2027-03-28",
+"week": 17,
+"phase": "Sınav",
+"topic": "YDS/1 SINAVI 🎯",
+"set": null,
+"setLabel": null,
+"reviewDays": [],
+"questionCount": 80,
+"note": "Sonuç: 21 Nisan 2027"
+}
+]
+}
