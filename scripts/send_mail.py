@@ -93,7 +93,7 @@ def main():
         sys.exit("MAIL_USER ve YANDEX_PASS secret'ları tanımlı olmalı.")
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = f"YDS Coach <{user}>"
+    msg["From"] = f"YDS Coach <{sender}>"
     msg["To"] = to
     msg.attach(MIMEText(text, "plain", "utf-8"))
     msg.attach(MIMEText(body, "html", "utf-8"))
@@ -105,8 +105,9 @@ def main():
     host = os.environ.get("SMTP_HOST", "smtp.yandex.com")
     port = int(os.environ.get("SMTP_PORT", "465"))
     with smtplib.SMTP_SSL(host, port, context=ssl.create_default_context(), timeout=30) as s:
-        s.login(user, os.environ["MAIL_PASS"])
-        s.sendmail(user, [to], msg.as_string())
+        password = "".join(os.environ["MAIL_PASS"].split())  # kopyalarken gelen boşlukları temizle
+        s.login(user, password)
+        s.sendmail(sender, [to], msg.as_string())
     print(f"Gönderildi: {subject}")
 
 
