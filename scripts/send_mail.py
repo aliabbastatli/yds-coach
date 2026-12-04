@@ -29,21 +29,39 @@ def load(path, default):
         return default
 
 
+def _sb_get(url, key, path):
+    headers = {"apikey": key, "Accept": "application/json", "User-Agent": "yds-coach/1.0"}
+    if key.startswith("eyJ"):  # eski tip service_role JWT anahtarı
+        headers["Authorization"] = f"Bearer {key}"
+    req = urllib.request.Request(f"{url}{path}", headers=headers)
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode())
+
+
 def load_progress():
-    """İlerlemeyi Supabase'ten okur (secret key ile); ayar yoksa repodaki dosyaya düşer."""
+    """MAIL_TO adresli kullanıcının ilerlemesini Supabase'ten okur; ayar yoksa repodaki dosyaya düşer."""
     url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
     key = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
-    if url and key:
-        headers = {"apikey": key, "Accept": "application/json", "User-Agent": "yds-coach/1.0"}
-        if key.startswith("eyJ"):  # eski tip service_role JWT anahtarı
-            headers["Authorization"] = f"Bearer {key}"
-        req = urllib.request.Request(f"{url}/rest/v1/progress?select=data", headers=headers)
+    email = os.environ.get("MAIL_TO", "").strip().lower()
+    if url and key and email:
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                rows = json.loads(r.read().decode())
-            if rows:
-                return rows[0]["data"]
-            print("Supabase'te henüz ilerleme kaydı yok.")
+            uid = None
+            for page in range(1, 20):
+                res = _sb_get(url, key, f"/auth/v1/admin/users?page={page}&per_page=200")
+                users = res.get("users", res) if isinstance(res, dict) else res
+                for u in users:
+                    if (u.get("email") or "").lower() == email:
+                        uid = u["id"]
+                        break
+                if uid or len(users) < 200:
+                    break
+            if not uid:
+                print(f"Supabase'te {email} için kullanıcı yok (henüz giriş yapılmamış).")
+            else:
+                rows = _sb_get(url, key, f"/rest/v1/progress?select=data&user_id=eq.{uid}")
+                if rows:
+                    return rows[0]["data"]
+                print("Supabase'te henüz ilerleme kaydı yok.")
         except urllib.error.HTTPError as e:
             print(f"Supabase okunamadı ({e.code}): {e.read().decode()[:300]}")
         except urllib.error.URLError as e:

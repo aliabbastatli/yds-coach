@@ -23,7 +23,7 @@ Kişisel YDS çalışma uygulaması: 115 günlük plan (4 Aralık 2026 → YDS/1
    - `YANDEX_PASS` = Yandex **uygulama şifresi** (normal şifre değil)
    - `MAIL_TO` = mailin gideceği adres (isteğe bağlı; yoksa `MAIL_USER` adresine gider)
 3. **Mail testi:** Actions → *Günlük YDS maili* → *Run workflow*.
-4. **Giriş ve senkron (Supabase):** `progress` tablosu RLS ile yalnızca sahibine açık. Kullanıcı Supabase panelinden eklenir, yeni kayıtlar kapalıdır. `config.js` içine Project URL ve publishable key yazılır. Sabah maili ilerlemeyi okumak için `SUPABASE_URL` ve `SUPABASE_SECRET_KEY` secret'larını kullanır.
+4. **Giriş ve senkron (Supabase):** Şifresiz giriş: e-postaya gelen kod ya da bağlantı. İlk girişte hesap kendiliğinden açılır. `progress` tablosu RLS ile her kullanıcıya yalnızca kendi satırını gösterir. `config.js` içine Project URL ve publishable key yazılır. E-posta şablonlarında (Magic Link ve Confirm signup) `{{ .Token }}` bulunmalı. Supabase'in yerleşik mail servisi yalnızca proje ekibindeki adreslere gönderir; başkalarının giriş yapabilmesi için Supabase'e özel SMTP tanımlanmalıdır. Sabah maili `MAIL_TO` adresli kullanıcının ilerlemesini `SUPABASE_URL` ve `SUPABASE_SECRET_KEY` ile okur.
 
 ## Yerelde çalıştırma
 

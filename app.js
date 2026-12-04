@@ -3,7 +3,11 @@
   'use strict';
 
   const CFG = window.YDS_CONFIG || {};
-  const LS = { progress: 'ydsc.progress', dirty: 'ydsc.dirty' };
+  const LS = {
+    get progress() { return `ydsc.progress.${user ? user.id : 'local'}`; },
+    get dirty() { return `ydsc.dirty.${user ? user.id : 'local'}`; },
+  };
+  const EMPTY = () => ({ version: 1, days: {}, wrong: {} });
   const TZ = 'Europe/Istanbul';
 
   let PLAN = null, SETS = null, QUESTIONS = {};
@@ -79,6 +83,21 @@
   }
 
   function saveLocal() { ls.set(LS.progress, JSON.stringify(progress)); }
+  function loadLocal() {
+    try { progress = JSON.parse(ls.get(LS.progress, '')) || EMPTY(); } catch { progress = EMPTY(); }
+  }
+  async function onSignedIn(u) {
+    user = u;
+    loadLocal();
+    // Girişten önce bu cihazda çalışılmışsa o ilerlemeyi hesaba aktar (bir kez).
+    const anon = ls.get('ydsc.progress.local');
+    if (anon) {
+      try { progress = mergeProgress(progress, JSON.parse(anon)); } catch { /* ignore */ }
+      ls.del('ydsc.progress.local'); ls.del('ydsc.dirty.local');
+      scheduleSave(0);
+    }
+    await loadRemote();
+  }
 
   function scheduleSave(delay = 800) {
     saveLocal();
@@ -401,7 +420,7 @@
       <section class="card"><h2 style="margin-top:0">Yedek</h2>
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
-    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; location.hash = '#/login'; });
+    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; });
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themePref); route(); }));
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -412,29 +431,64 @@
 
   function viewLogin() {
     if (!cloudReady()) { location.hash = '#/'; return; }
-    $app.innerHTML = `<section class="card" style="max-width:420px;margin:24px auto">
-      <h1>Giriş yap</h1>
-      <p class="muted">İlerlemen hesabına kaydedilir, telefon ve bilgisayarda aynı görünür.</p>
-      <form id="lf">
-        <label for="em">E-posta</label><input id="em" type="text" inputmode="email" autocomplete="username" required>
-        <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required>
-        <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="lb">Giriş yap</button>
-        <a class="btn" href="#/">Girişsiz devam et</a></div>
-        <p id="le" class="note" role="alert"></p>
-      </form></section>`;
-    document.getElementById('lf').addEventListener('submit', async ev => {
-      ev.preventDefault();
-      const btn = document.getElementById('lb'), msg = document.getElementById('le');
-      btn.disabled = true; msg.textContent = 'Giriş yapılıyor…';
-      const { data, error } = await sb.auth.signInWithPassword({
-        email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value,
+    if (user) { location.hash = '#/'; return; }
+    let email = ls.get('ydsc.lastEmail', '');
+    const step1 = () => {
+      $app.innerHTML = `<section class="card" style="max-width:440px;margin:24px auto">
+        <h1>Giriş yap</h1>
+        <p class="muted">Şifre yok. E-postanı yaz, gelen <b>kodu</b> gir ya da maildeki bağlantıya dokun. İlk girişte hesabın kendiliğinden açılır.</p>
+        <form id="f1">
+          <label for="em">E-posta</label>
+          <input id="em" type="email" inputmode="email" autocomplete="email" required value="${esc(email)}">
+          <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="b1">Giriş kodu gönder</button></div>
+          <p id="m1" class="note" role="alert"></p>
+        </form>
+        <p class="note">Senin ilerlemeni sadece sen görürsün; her hesabın verisi ayrı tutulur.</p></section>`;
+      document.getElementById('f1').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        email = document.getElementById('em').value.trim().toLowerCase();
+        const btn = document.getElementById('b1'), msg = document.getElementById('m1');
+        btn.disabled = true; msg.textContent = 'Gönderiliyor…';
+        const { error } = await sb.auth.signInWithOtp({
+          email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+        });
+        btn.disabled = false;
+        if (error) {
+          msg.textContent = /rate limit|seconds/i.test(error.message) ? 'Çok sık kod istendi. Biraz bekleyip tekrar dene.'
+            : /not authorized/i.test(error.message) ? 'Bu adrese şu an giriş maili gönderilemiyor (mail servisi henüz herkese açık değil).'
+            : `Gönderilemedi: ${error.message}`;
+          return;
+        }
+        ls.set('ydsc.lastEmail', email);
+        step2();
       });
-      btn.disabled = false;
-      if (error) { msg.textContent = error.message === 'Invalid login credentials' ? 'E-posta ya da şifre hatalı.' : `Giriş başarısız: ${error.message}`; return; }
-      user = data.user;
-      await loadRemote();
-      location.hash = '#/';
-    });
+    };
+    const step2 = () => {
+      $app.innerHTML = `<section class="card" style="max-width:440px;margin:24px auto">
+        <h1>Kodu gir</h1>
+        <p class="muted"><b>${esc(email)}</b> adresine giriş maili gönderildi. Gelen kutunu ve spam klasörünü kontrol et.</p>
+        <form id="f2">
+          <label for="code">Giriş kodu</label>
+          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
+          <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="b2">Giriş yap</button>
+          <button class="btn" type="button" id="back">E-postayı değiştir</button></div>
+          <p id="m2" class="note" role="alert"></p>
+        </form>
+        <p class="note">Mailde kod yerine sadece bağlantı varsa bağlantıya dokunman yeterli.</p></section>`;
+      document.getElementById('code').focus();
+      document.getElementById('back').addEventListener('click', step1);
+      document.getElementById('f2').addEventListener('submit', async ev => {
+        ev.preventDefault();
+        const btn = document.getElementById('b2'), msg = document.getElementById('m2');
+        btn.disabled = true; msg.textContent = 'Kontrol ediliyor…';
+        const { data, error } = await sb.auth.verifyOtp({ email, token: document.getElementById('code').value.trim(), type: 'email' });
+        btn.disabled = false;
+        if (error) { msg.textContent = /expired|invalid/i.test(error.message) ? 'Kod hatalı ya da süresi dolmuş. Yeni kod iste.' : `Giriş başarısız: ${error.message}`; return; }
+        await onSignedIn(data.user);
+        location.hash = '#/';
+      });
+    };
+    step1();
   }
 
   // ---------- router ----------
@@ -456,17 +510,22 @@
   }
 
   async function init() {
-    try { progress = JSON.parse(ls.get(LS.progress, '')) || progress; } catch { /* first run */ }
     const [plan, sets, questions] = await Promise.all(['data/plan.json', 'data/sets.json', 'data/questions.json']
       .map(u => fetch(u, { cache: 'no-cache' }).then(r => r.json())));
     PLAN = plan; SETS = sets; QUESTIONS = questions;
     if (cloudReady()) {
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
-      const { data } = await sb.auth.getSession();
+      const { data } = await sb.auth.getSession();   // maildeki bağlantıdan dönüşte oturumu da burada alır
       user = data.session?.user || null;
-      sb.auth.onAuthStateChange((_e, session) => { user = session?.user || null; });
+      sb.auth.onAuthStateChange((_e, session) => {
+        const was = user?.id;
+        user = session?.user || null;
+        if (user && user.id !== was) { loadLocal(); loadRemote().then(() => { if (!location.hash.startsWith('#/quiz/')) route(); }); }
+      });
+      if (/access_token=|error_description=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/');
       if (!user && !location.hash.startsWith('#/login')) location.hash = '#/login';
     }
+    loadLocal();
     window.addEventListener('hashchange', route);
     route();
     const inQuiz = () => location.hash.startsWith('#/quiz/');
