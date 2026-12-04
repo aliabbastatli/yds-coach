@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="locked">
   <header class="topbar">
     <a href="#/" class="brand"><span class="brand-mark" aria-hidden="true"></span>YDS Coach</a>
     <button class="theme-btn" id="themeBtn" type="button" aria-label="Temayı değiştir"></button>
@@ -32,7 +32,7 @@
     <a href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg><span>Ayarlar</span></a>
   </nav>
   <div id="sync" class="sync" role="status" aria-live="polite"></div>
-  <main id="app" tabindex="-1">Yükleniyor…</main>
+  <main id="app" tabindex="-1"><p class="loading" role="status">Yükleniyor…</p></main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>

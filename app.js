@@ -441,7 +441,7 @@
       <section class="card"><h2 class="card-title">Yedek</h2>
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
-    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; });
+    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; route(); });
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themePref); route(); }));
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
@@ -450,63 +450,105 @@
     });
   }
 
+  // Giriş ekranının yanındaki süs: doldurulmuş bir optik form parçası.
+  function answerSheet() {
+    const picks = [2, 0, 3, 1, 4, 2, 1, 3, 0, 2];
+    return `<div class="sheet-art" aria-hidden="true">
+      <div class="sheet-art-head"><span>YDS</span><span>İngilizce</span></div>
+      ${picks.map((p, i) => `<div class="sheet-art-row"><span class="sheet-art-no">${i + 1}</span>${
+        LETTERS.split('').map((L, k) => `<span class="bubble ${k === p && i < 7 ? 'filled' : ''}">${L}</span>`).join('')}</div>`).join('')}
+    </div>`;
+  }
+
   function viewLogin() {
-    if (!cloudReady()) { location.hash = '#/'; return; }
+    if (!cloudReady()) {
+      $app.innerHTML = `<section class="auth"><div class="auth-panel"><h1 class="auth-title">Bağlantı ayarı eksik</h1>
+        <p class="auth-lead">config.js içinde Supabase adresi ve anahtarı yok, bu yüzden giriş yapılamıyor.</p></div></section>`;
+      return;
+    }
     if (user) { location.hash = '#/'; return; }
     let email = ls.get('ydsc.lastEmail', '');
+    let timer = null;
+    const shell = inner => { clearInterval(timer); $app.innerHTML = `<section class="auth">${answerSheet()}<div class="auth-panel">${inner}</div></section>`; };
+
+    const sendCode = async () => {
+      const { error } = await sb.auth.signInWithOtp({
+        email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
+      });
+      if (!error) return null;
+      return /rate limit|seconds|security purposes/i.test(error.message) ? 'Kısa süre önce kod istendi. Bir dakika sonra tekrar dene.'
+        : /not authorized/i.test(error.message) ? 'Bu adrese giriş maili gönderilemedi. Mail ayarı tamamlanmamış olabilir.'
+        : /invalid/i.test(error.message) ? 'E-posta adresi geçersiz görünüyor.'
+        : `Kod gönderilemedi: ${error.message}`;
+    };
+
     const step1 = () => {
-      $app.innerHTML = `<section class="card" style="max-width:440px;margin:24px auto">
-        <h1>Giriş yap</h1>
-        <p class="muted">Şifre yok. E-postanı yaz, gelen <b>kodu</b> gir ya da maildeki bağlantıya dokun. İlk girişte hesabın kendiliğinden açılır.</p>
-        <form id="f1">
+      shell(`
+        <h1 class="auth-title">YDS’ye her gün bir adım</h1>
+        <p class="auth-lead">E-postanı yaz, sana giriş kodu gönderelim. Şifre yok; ilk girişte hesabın açılır.</p>
+        <form id="f1" class="auth-form" novalidate>
           <label for="em">E-posta</label>
-          <input id="em" type="email" inputmode="email" autocomplete="email" required value="${esc(email)}">
-          <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="b1">Giriş kodu gönder</button></div>
-          <p id="m1" class="note" role="alert"></p>
+          <input id="em" type="email" inputmode="email" autocomplete="email" placeholder="ornek@mail.com" required value="${esc(email)}">
+          <button class="btn primary block" type="submit" id="b1">Kod gönder</button>
+          <p id="m1" class="auth-msg" role="alert"></p>
         </form>
-        <p class="note">Senin ilerlemeni sadece sen görürsün; her hesabın verisi ayrı tutulur.</p></section>`;
+        <p class="auth-foot">İlerlemeni yalnızca sen görürsün. Her hesabın verisi ayrı tutulur.</p>`);
+      const em = document.getElementById('em');
+      if (!email) em.focus();
       document.getElementById('f1').addEventListener('submit', async ev => {
         ev.preventDefault();
-        email = document.getElementById('em').value.trim().toLowerCase();
         const btn = document.getElementById('b1'), msg = document.getElementById('m1');
-        btn.disabled = true; msg.textContent = 'Gönderiliyor…';
-        const { error } = await sb.auth.signInWithOtp({
-          email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname },
-        });
-        btn.disabled = false;
-        if (error) {
-          msg.textContent = /rate limit|seconds/i.test(error.message) ? 'Çok sık kod istendi. Biraz bekleyip tekrar dene.'
-            : /not authorized/i.test(error.message) ? 'Bu adrese şu an giriş maili gönderilemiyor (mail servisi henüz herkese açık değil).'
-            : `Gönderilemedi: ${error.message}`;
-          return;
-        }
+        email = em.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Geçerli bir e-posta adresi yaz.'; em.focus(); return; }
+        btn.disabled = true; btn.textContent = 'Gönderiliyor…'; msg.textContent = '';
+        const err = await sendCode();
+        btn.disabled = false; btn.textContent = 'Kod gönder';
+        if (err) { msg.textContent = err; return; }
         ls.set('ydsc.lastEmail', email);
         step2();
       });
     };
+
     const step2 = () => {
-      $app.innerHTML = `<section class="card" style="max-width:440px;margin:24px auto">
-        <h1>Kodu gir</h1>
-        <p class="muted"><b>${esc(email)}</b> adresine giriş maili gönderildi. Gelen kutunu ve spam klasörünü kontrol et.</p>
-        <form id="f2">
+      shell(`
+        <h1 class="auth-title">Mailine gelen kodu yaz</h1>
+        <p class="auth-lead"><b>${esc(email)}</b> adresine gönderdik. Göremiyorsan spam klasörüne bak.
+          <button type="button" class="linkish" id="back">Adresi değiştir</button></p>
+        <form id="f2" class="auth-form" novalidate>
           <label for="code">Giriş kodu</label>
-          <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required>
-          <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="b2">Giriş yap</button>
-          <button class="btn" type="button" id="back">E-postayı değiştir</button></div>
-          <p id="m2" class="note" role="alert"></p>
+          <input id="code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" required>
+          <button class="btn primary block" type="submit" id="b2">Giriş yap</button>
+          <p id="m2" class="auth-msg" role="alert"></p>
         </form>
-        <p class="note">Mailde kod yerine sadece bağlantı varsa bağlantıya dokunman yeterli.</p></section>`;
-      document.getElementById('code').focus();
+        <p class="auth-foot"><button type="button" class="linkish" id="resend" disabled>Yeni kod gönder</button>
+          Maildeki bağlantıya bu cihazda dokunarak da girebilirsin.</p>`);
+      const code = document.getElementById('code'), resend = document.getElementById('resend');
+      code.focus();
+      code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, ''); });
       document.getElementById('back').addEventListener('click', step1);
+      let left = 60;
+      const tick = () => { resend.disabled = left > 0; resend.textContent = left > 0 ? `Yeni kod (${left} sn)` : 'Yeni kod gönder'; left--; if (left < -1) clearInterval(timer); };
+      tick(); timer = setInterval(tick, 1000);
+      resend.addEventListener('click', async () => {
+        const m = document.getElementById('m2');
+        resend.disabled = true; m.textContent = 'Gönderiliyor…';
+        const err = await sendCode();
+        m.textContent = err || 'Yeni kod gönderildi.';
+        left = 60; clearInterval(timer); tick(); timer = setInterval(tick, 1000);
+      });
       document.getElementById('f2').addEventListener('submit', async ev => {
         ev.preventDefault();
         const btn = document.getElementById('b2'), msg = document.getElementById('m2');
-        btn.disabled = true; msg.textContent = 'Kontrol ediliyor…';
-        const { data, error } = await sb.auth.verifyOtp({ email, token: document.getElementById('code').value.trim(), type: 'email' });
-        btn.disabled = false;
-        if (error) { msg.textContent = /expired|invalid/i.test(error.message) ? 'Kod hatalı ya da süresi dolmuş. Yeni kod iste.' : `Giriş başarısız: ${error.message}`; return; }
+        const token = code.value.trim();
+        if (token.length < 6) { msg.textContent = 'Kod en az 6 haneli olmalı.'; code.focus(); return; }
+        btn.disabled = true; btn.textContent = 'Kontrol ediliyor…'; msg.textContent = '';
+        const { data, error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+        btn.disabled = false; btn.textContent = 'Giriş yap';
+        if (error) { msg.textContent = /expired|invalid/i.test(error.message) ? 'Kod hatalı ya da süresi dolmuş. Yeni kod iste.' : `Giriş yapılamadı: ${error.message}`; code.select(); return; }
+        clearInterval(timer);
         await onSignedIn(data.user);
         location.hash = '#/';
+        route();
       });
     };
     step1();
@@ -518,6 +560,9 @@
     const parts = h.split('/').filter(Boolean);
     document.querySelectorAll('.tabs a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#/' + (parts[0] || '')));
     const num = x => Math.min(Math.max(parseInt(x, 10) || 1, 1), PLAN.days.length);
+    const locked = !user;   // giriş yapmadan hiçbir sayfa açılmaz
+    document.body.classList.toggle('locked', locked);
+    if (locked) { if (parts[0] !== 'login') history.replaceState(null, '', location.pathname + '#/login'); viewLogin(); window.scrollTo(0, 0); return; }
     if (!parts.length) viewHome();
     else if (parts[0] === 'plan') viewPlan();
     else if (parts[0] === 'words') viewAllWords();
@@ -542,6 +587,7 @@
         const was = user?.id;
         user = session?.user || null;
         if (user && user.id !== was) { loadLocal(); loadRemote().then(() => { if (!location.hash.startsWith('#/quiz/')) route(); }); }
+        if (!user && was) { loadLocal(); route(); }
       });
       if (/access_token=|error_description=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/');
       if (!user && !location.hash.startsWith('#/login')) location.hash = '#/login';
