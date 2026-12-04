@@ -522,6 +522,10 @@
         </div>
         <p class="note">“Sistem” telefonun/bilgisayarın ayarını takip eder.</p>
       </section>
+      <section class="card" id="remCard">
+        <h2 class="card-title">Hatırlatmalar</h2>
+        <p class="note" style="margin-top:0">Yükleniyor…</p>
+      </section>
       <section class="card">
         <h2 class="card-title">Hesap</h2>
         ${user ? `<p>Giriş yapıldı: <b>${esc(user.email)}</b></p><p class="note">İlerlemen Supabase’te saklanıyor. Hangi cihazdan girersen gir aynı veriyi görürsün.</p>
@@ -534,11 +538,72 @@
     document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
     document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; loadLocal(); location.hash = '#/login'; route(); });
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', e => { const r = b.getBoundingClientRect(); switchTheme(b.dataset.themePref, r.left + r.width / 2, r.top + r.height / 2); }));
+    renderReminders();
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
       a.download = `yds-progress-${todayISO()}.json`; a.click();
     });
+  }
+
+  // ---------- hatırlatma ayarları (Supabase `reminders` tablosu) ----------
+  const WEEKDAYS = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [7, 'Paz']];
+  const REM_DEFAULT = { enabled: true, morning: '08:30', evening: '20:30', weekdays: [1, 2, 3, 4, 5, 6, 7] };
+
+  async function renderReminders() {
+    const card = document.getElementById('remCard');
+    if (!card || !sb || !user) return;
+    let rem = { ...REM_DEFAULT }, saved = false;
+    const { data, error } = await sb.from('reminders').select('enabled,morning,evening,weekdays').eq('user_id', user.id).maybeSingle();
+    if (error) {
+      card.innerHTML = `<h2 class="card-title">Hatırlatmalar</h2><p class="note">Hatırlatma ayarları okunamadı (${esc(error.message)}). Supabase’te reminders tablosu kurulu olmayabilir.</p>`;
+      return;
+    }
+    if (data) { saved = true; rem = { ...rem, ...data, morning: data.morning?.slice(0, 5) || '', evening: data.evening?.slice(0, 5) || '' }; }
+    const draw = () => {
+      card.innerHTML = `<div class="rem-head"><h2 class="card-title" style="margin:0">Hatırlatmalar</h2>
+          <label class="switch"><input type="checkbox" id="remOn" ${rem.enabled ? 'checked' : ''}><span aria-hidden="true"></span><span class="sr-only">Hatırlatmalar açık</span></label></div>
+        <p class="note" style="margin-top:6px">Günlük mailler <b>${esc(user.email)}</b> adresine gelir.</p>
+        <fieldset class="rem-body" ${rem.enabled ? '' : 'disabled'}>
+          <div class="rem-row">
+            <label class="rem-check"><input type="checkbox" id="mOn" ${rem.morning ? 'checked' : ''}><span><b>Günün planı</b><small>O günün konusu ve kelimeleri</small></span></label>
+            <input type="time" id="mAt" value="${rem.morning || '08:30'}" ${rem.morning ? '' : 'disabled'} aria-label="Günün planı saati">
+          </div>
+          <div class="rem-row">
+            <label class="rem-check"><input type="checkbox" id="eOn" ${rem.evening ? 'checked' : ''}><span><b>Akşam hatırlatması</b><small>Sadece gün tamamlanmadıysa</small></span></label>
+            <input type="time" id="eAt" value="${rem.evening || '20:30'}" ${rem.evening ? '' : 'disabled'} aria-label="Akşam hatırlatması saati">
+          </div>
+          <p class="rem-label">Günler</p>
+          <div class="chips">${WEEKDAYS.map(([d, l]) => `<button type="button" class="chip" data-wd="${d}" aria-pressed="${rem.weekdays.includes(d)}">${l}</button>`).join('')}</div>
+        </fieldset>
+        <div class="row" style="margin-top:16px"><button class="btn primary" id="remSave">${saved ? 'Kaydet' : 'Hatırlatmaları aç'}</button></div>
+        <p class="note">Mailler seçtiğin saatten sonraki 15 dakika içinde gelir (Türkiye saati).</p>`;
+      const q = id => document.getElementById(id);
+      q('remOn').addEventListener('change', e => { rem.enabled = e.target.checked; card.querySelector('.rem-body').disabled = !rem.enabled; });
+      q('mOn').addEventListener('change', e => { q('mAt').disabled = !e.target.checked; });
+      q('eOn').addEventListener('change', e => { q('eAt').disabled = !e.target.checked; });
+      card.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+        const on = c.getAttribute('aria-pressed') !== 'true';
+        c.setAttribute('aria-pressed', String(on));
+      }));
+      q('remSave').addEventListener('click', async () => {
+        const weekdays = [...card.querySelectorAll('.chip[aria-pressed="true"]')].map(c => +c.dataset.wd);
+        const morning = q('mOn').checked ? q('mAt').value : null;
+        const evening = q('eOn').checked ? q('eAt').value : null;
+        if (rem.enabled && !weekdays.length) { toast('En az bir gün seç', 'error', 2500); return; }
+        if (rem.enabled && !morning && !evening) { toast('En az bir hatırlatma saati seç', 'error', 2500); return; }
+        const btn = q('remSave'); btn.disabled = true;
+        const row = { user_id: user.id, email: user.email, enabled: rem.enabled, morning, evening, weekdays,
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul', updated_at: new Date().toISOString() };
+        const { error: e2 } = await sb.from('reminders').upsert(row);
+        btn.disabled = false;
+        if (e2) { toast(`Kaydedilemedi: ${e2.message}`, 'error', 5000); return; }
+        Object.assign(rem, { morning, evening, weekdays }); saved = true;
+        toast(rem.enabled ? 'Hatırlatmalar kaydedildi' : 'Hatırlatmalar kapatıldı', 'ok', 1800);
+        draw();
+      });
+    };
+    draw();
   }
 
   // Giriş ekranının yanındaki süs: doldurulmuş bir optik form parçası.

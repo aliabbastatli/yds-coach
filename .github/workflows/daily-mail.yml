@@ -1,35 +1,39 @@
-name: Günlük YDS maili
+name: Hatırlatma mailleri
 
 on:
   schedule:
-    - cron: "47 5 * * *"   # 08:47 İstanbul: sabah maili
-    - cron: "43 17 * * *"  # 20:43 İstanbul: gün bitmediyse hatırlatma
+    - cron: "*/15 * * * *"   # 15 dakikada bir: saati gelen kullanıcılara gönderir
   workflow_dispatch:
     inputs:
-      mode:
-        description: "morning veya evening"
-        default: "morning"
+      test_email:
+        description: "Deneme maili gönderilecek adres (boş bırakırsan normal çalışır)"
+        required: false
+        default: ""
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
 
 jobs:
   mail:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Maili gönder
+      - name: Hatırlatmaları gönder
         env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-          MAIL_USER: ${{ secrets.MAIL_USER }}
-          MAIL_PASS: ${{ secrets.YANDEX_PASS || secrets.MAIL_PASS }}
-          MAIL_TO: ${{ secrets.MAIL_TO || secrets.MAIL_USER }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
           SITE_URL: https://aliabbastatli.github.io/yds-coach/
+          TEST_EMAIL: ${{ github.event.inputs.test_email }}
         run: |
-          MODE="${{ github.event.inputs.mode }}"
-          if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "43 17 * * *" ]; then MODE=evening; else MODE=morning; fi
+          if [ -n "$TEST_EMAIL" ]; then
+            python scripts/send_mail.py test "$TEST_EMAIL"
+          else
+            python scripts/send_mail.py run
           fi
-          python scripts/send_mail.py "$MODE"
