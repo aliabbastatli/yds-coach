@@ -29,12 +29,34 @@ def load(path, default):
         return default
 
 
+def load_progress():
+    """İlerlemeyi Supabase'ten okur (secret key ile); ayar yoksa repodaki dosyaya düşer."""
+    url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    key = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
+    if url and key:
+        headers = {"apikey": key, "Accept": "application/json", "User-Agent": "yds-coach/1.0"}
+        if key.startswith("eyJ"):  # eski tip service_role JWT anahtarı
+            headers["Authorization"] = f"Bearer {key}"
+        req = urllib.request.Request(f"{url}/rest/v1/progress?select=data", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                rows = json.loads(r.read().decode())
+            if rows:
+                return rows[0]["data"]
+            print("Supabase'te henüz ilerleme kaydı yok.")
+        except urllib.error.HTTPError as e:
+            print(f"Supabase okunamadı ({e.code}): {e.read().decode()[:300]}")
+        except urllib.error.URLError as e:
+            print(f"Supabase'e ulaşılamadı: {e}")
+    return load("progress/progress.json", {"days": {}})
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else "morning"
     dry = "--dry-run" in sys.argv
     plan = load("data/plan.json", None)
     sets = load("data/sets.json", {})
-    progress = load("progress/progress.json", {"days": {}})
+    progress = load_progress()
     days = plan["days"]
     today = dt.datetime.now(TZ).date()
     start = dt.date.fromisoformat(plan["start"])

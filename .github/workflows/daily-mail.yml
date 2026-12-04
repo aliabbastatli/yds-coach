@@ -21,6 +21,8 @@ jobs:
       - name: Maili gönder
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASS: ${{ secrets.YANDEX_PASS || secrets.MAIL_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO || secrets.MAIL_USER }}

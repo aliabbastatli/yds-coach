@@ -1,18 +1,16 @@
-/* YDS Coach — kişisel YDS çalışma uygulaması (GitHub Pages + GitHub API senkron) */
+/* YDS Coach — kişisel YDS çalışma uygulaması (GitHub Pages + Supabase giriş ve senkron) */
 (() => {
   'use strict';
 
-  const DEFAULT_REPO = 'aliabbastatli/yds-coach';
-  const PROGRESS_PATH = 'progress/progress.json';
-  const LS = {
-    token: 'ydsc.token', repo: 'ydsc.repo', progress: 'ydsc.progress', dirty: 'ydsc.dirty',
-  };
+  const CFG = window.YDS_CONFIG || {};
+  const LS = { progress: 'ydsc.progress', dirty: 'ydsc.dirty' };
   const TZ = 'Europe/Istanbul';
 
   let PLAN = null, SETS = null, QUESTIONS = {};
   let progress = { version: 1, days: {}, wrong: {} };
-  let remoteSha = null;
   let saveTimer = null;
+  let sb = null;          // Supabase istemcisi
+  let user = null;        // oturum açan kullanıcı
 
   const $app = document.getElementById('app');
   const $sync = document.getElementById('sync');
@@ -23,8 +21,6 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } },
     del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
   };
-  const token = () => ls.get(LS.token, '');
-  const repo = () => ls.get(LS.repo, DEFAULT_REPO);
 
   function setSync(msg) { $sync.textContent = msg || ''; }
 
@@ -48,95 +44,63 @@
   });
   applyTheme();
 
-  function b64EncodeUtf8(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
-    return btoa(bin);
-  }
-  function b64DecodeUtf8(b64) {
-    const bin = atob(b64.replace(/\n/g, ''));
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-    return new TextDecoder().decode(bytes);
-  }
+  // ---------- senkron (Supabase) ----------
+  const cloudReady = () => !!(CFG.supabaseUrl && CFG.supabaseKey && window.supabase);
 
-  async function gh(path, opts = {}) {
-    const res = await fetch(`https://api.github.com/repos/${repo()}/${path}`, {
-      ...opts,
-      headers: {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': `Bearer ${token()}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(opts.headers || {}),
-      },
-      cache: 'no-store',
-    });
-    return res;
-  }
-
+  // Her gün kaydı "u" (son değişiklik zamanı) taşır; birleştirmede yeni olan kazanır.
   function mergeProgress(a, b) {
-    const out = { version: 1, days: { ...a.days }, wrong: { ...a.wrong } };
+    const out = { version: 1, days: { ...(a.days || {}) }, wrong: { ...(a.wrong || {}) } };
     for (const [d, v] of Object.entries(b.days || {})) {
-      const cur = out.days[d] || {};
-      out.days[d] = {
-        ...v, ...cur,
-        done: !!(cur.done || v.done),
-        doneAt: cur.doneAt || v.doneAt,
-        scores: { ...(v.scores || {}), ...(cur.scores || {}) },
-      };
+      const cur = out.days[d];
+      if (!cur || (v.u || 0) > (cur.u || 0)) out.days[d] = v;
     }
     for (const [w, n] of Object.entries(b.wrong || {})) out.wrong[w] = Math.max(out.wrong[w] || 0, n);
     return out;
   }
 
+  async function fetchRemote() {
+    const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    return data ? data.data : null;
+  }
+
   async function loadRemote() {
-    if (!token()) { setSync('Sadece bu cihazda kaydediliyor. Senkron için Ayarlar’a token gir.'); return; }
-    setSync('GitHub ile senkronize ediliyor…');
+    if (!sb || !user) { setSync(cloudReady() ? '' : 'Sadece bu cihazda kaydediliyor.'); return; }
+    setSync('Senkronize ediliyor…');
     try {
-      const res = await gh(`contents/${PROGRESS_PATH}`);
-      if (res.status === 404) { remoteSha = null; setSync('Uzak kayıt yok, ilk kayıtta oluşturulacak.'); return; }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const j = await res.json();
-      remoteSha = j.sha;
-      const remote = JSON.parse(b64DecodeUtf8(j.content));
-      progress = ls.get(LS.dirty) ? mergeProgress(progress, remote) : mergeProgress(remote, progress);
+      const remote = await fetchRemote();
+      if (remote) progress = mergeProgress(remote, progress);
       saveLocal();
-      if (ls.get(LS.dirty)) scheduleSave(0);
+      if (ls.get(LS.dirty) || !remote) scheduleSave(0);
       setSync('Senkron ✓');
     } catch (e) {
-      setSync(`Senkron hatası: ${e.message}. Değişiklikler cihazda tutuluyor.`);
+      setSync(`Senkron hatası: ${e.message || e}. Değişiklikler cihazda tutuluyor.`);
     }
   }
 
   function saveLocal() { ls.set(LS.progress, JSON.stringify(progress)); }
 
-  function scheduleSave(delay = 1200) {
+  function scheduleSave(delay = 800) {
     saveLocal();
     ls.set(LS.dirty, '1');
-    if (!token()) return;
+    if (!sb || !user) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(pushRemote, delay);
   }
 
-  async function pushRemote(attempt = 0) {
+  async function pushRemote() {
     setSync('Kaydediliyor…');
     try {
-      const body = {
-        message: `ilerleme: ${todayISO()}`,
-        content: b64EncodeUtf8(JSON.stringify(progress, null, 1)),
-        ...(remoteSha ? { sha: remoteSha } : {}),
-      };
-      const res = await gh(`contents/${PROGRESS_PATH}`, { method: 'PUT', body: JSON.stringify(body) });
-      if ((res.status === 409 || res.status === 422) && attempt < 2) {
-        await loadRemote();
-        return pushRemote(attempt + 1);
-      }
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const j = await res.json();
-      remoteSha = j.content.sha;
+      const remote = await fetchRemote();
+      if (remote) progress = mergeProgress(progress, remote);
+      const { error } = await sb.from('progress')
+        .upsert({ user_id: user.id, data: progress, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      saveLocal();
       ls.del(LS.dirty);
       setSync('Kaydedildi ✓');
     } catch (e) {
-      setSync(`Kaydedilemedi (${e.message}). Cihazda duruyor, sonra tekrar denenecek.`);
+      setSync(`Kaydedilemedi (${e.message || e}). Cihazda duruyor, sonra tekrar denenecek.`);
     }
   }
 
@@ -291,12 +255,14 @@
       const p = dayProg(n);
       p.done = !p.done;
       p.doneAt = p.done ? new Date().toISOString() : null;
+      p.u = Date.now();
       scheduleSave(); route();
     });
     document.getElementById('saveManual')?.addEventListener('click', () => {
       const v = parseInt(document.getElementById('manual').value, 10);
       if (Number.isNaN(v)) return;
       dayProg(n).scores.manual = { c: v, t: dayInfo(n).questionCount, at: new Date().toISOString() };
+      dayProg(n).u = Date.now();
       scheduleSave(); route();
     });
   }
@@ -400,6 +366,7 @@
       const prev = p.scores[type];
       p.scores[type] = { c: correct, t: qs.length, at: new Date().toISOString(), best: Math.max(correct, prev?.best || 0) };
       if (tasksFor(n).every(t => p.scores[t.type]) && !p.done) { p.done = true; p.doneAt = new Date().toISOString(); }
+      p.u = Date.now();
       scheduleSave();
       $app.innerHTML = `<section class="card">
         <h1>${correct} / ${qs.length}</h1>
@@ -425,33 +392,48 @@
         <p class="note">“Sistem” telefonun/bilgisayarın ayarını takip eder.</p>
       </section>
       <section class="card">
-        <h2 style="margin-top:0">GitHub senkronu</h2>
-        <p class="note">İlerlemen <code>${esc(repo())}</code> reposundaki <code>${PROGRESS_PATH}</code> dosyasına yazılır. Böylece telefon ve bilgisayar aynı veriyi görür, günlük mail de hangi gündesin bilir.</p>
-        <label for="repo">Repo (kullanıcı/repo)</label><input id="repo" type="text" value="${esc(repo())}" autocomplete="off">
-        <label for="tok">Fine-grained token</label><input id="tok" type="password" value="${esc(token())}" autocomplete="off" placeholder="github_pat_…">
-        <p class="note">Sadece bu repo için “Contents: Read and write” yetkili bir fine-grained token oluştur. Token yalnızca bu cihazın tarayıcısında saklanır, kimseyle paylaşma.</p>
-        <div class="row"><button class="btn primary" id="save">Kaydet ve senkronla</button><button class="btn" id="clear">Token’ı sil</button></div>
-        <p id="res" class="note"></p>
+        <h2 style="margin-top:0">Hesap</h2>
+        ${user ? `<p>Giriş yapıldı: <b>${esc(user.email)}</b></p><p class="note">İlerlemen Supabase’te saklanıyor. Hangi cihazdan girersen gir aynı veriyi görürsün.</p>
+          <div class="row"><button class="btn" id="syncNow">Şimdi senkronla</button><button class="btn" id="logout">Çıkış yap</button></div>`
+        : cloudReady() ? `<p class="note">Giriş yapmadın. İlerleme sadece bu cihazda.</p><a class="btn primary" href="#/login">Giriş yap</a>`
+        : `<p class="note">Supabase ayarı henüz yapılmadı (config.js). İlerleme sadece bu cihazda tutuluyor.</p>`}
       </section>
       <section class="card"><h2 style="margin-top:0">Yedek</h2>
         <div class="row"><button class="btn" id="export">İlerlemeyi indir (.json)</button></div></section>`;
-    document.getElementById('save').addEventListener('click', async () => {
-      ls.set(LS.repo, document.getElementById('repo').value.trim() || DEFAULT_REPO);
-      ls.set(LS.token, document.getElementById('tok').value.trim());
-      const r = document.getElementById('res');
-      r.textContent = 'Kontrol ediliyor…';
-      const res = await gh('').catch(() => null);
-      if (!res || !res.ok) { r.textContent = `Repoya erişilemedi (${res ? res.status : 'ağ hatası'}). Token ve repo adını kontrol et.`; return; }
-      await loadRemote();
-      scheduleSave(0);
-      r.textContent = 'Bağlantı tamam ✓';
-    });
-    document.getElementById('clear').addEventListener('click', () => { ls.del(LS.token); route(); });
+    document.getElementById('syncNow')?.addEventListener('click', async () => { await loadRemote(); scheduleSave(0); });
+    document.getElementById('logout')?.addEventListener('click', async () => { await sb.auth.signOut(); user = null; location.hash = '#/login'; });
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.themePref); route(); }));
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
       a.download = `yds-progress-${todayISO()}.json`; a.click();
+    });
+  }
+
+  function viewLogin() {
+    if (!cloudReady()) { location.hash = '#/'; return; }
+    $app.innerHTML = `<section class="card" style="max-width:420px;margin:24px auto">
+      <h1>Giriş yap</h1>
+      <p class="muted">İlerlemen hesabına kaydedilir, telefon ve bilgisayarda aynı görünür.</p>
+      <form id="lf">
+        <label for="em">E-posta</label><input id="em" type="text" inputmode="email" autocomplete="username" required>
+        <label for="pw">Şifre</label><input id="pw" type="password" autocomplete="current-password" required>
+        <div class="row" style="margin-top:16px"><button class="btn primary" type="submit" id="lb">Giriş yap</button>
+        <a class="btn" href="#/">Girişsiz devam et</a></div>
+        <p id="le" class="note" role="alert"></p>
+      </form></section>`;
+    document.getElementById('lf').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const btn = document.getElementById('lb'), msg = document.getElementById('le');
+      btn.disabled = true; msg.textContent = 'Giriş yapılıyor…';
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value,
+      });
+      btn.disabled = false;
+      if (error) { msg.textContent = error.message === 'Invalid login credentials' ? 'E-posta ya da şifre hatalı.' : `Giriş başarısız: ${error.message}`; return; }
+      user = data.user;
+      await loadRemote();
+      location.hash = '#/';
     });
   }
 
@@ -465,6 +447,7 @@
     else if (parts[0] === 'plan') viewPlan();
     else if (parts[0] === 'words') viewAllWords();
     else if (parts[0] === 'settings') viewSettings();
+    else if (parts[0] === 'login') viewLogin();
     else if (parts[0] === 'day' && parts[2] === 'words') viewWordsOfDay(num(parts[1]));
     else if (parts[0] === 'day') viewDay(num(parts[1]));
     else if (parts[0] === 'quiz') viewQuiz(num(parts[1]), parts[2]);
@@ -477,6 +460,13 @@
     const [plan, sets, questions] = await Promise.all(['data/plan.json', 'data/sets.json', 'data/questions.json']
       .map(u => fetch(u, { cache: 'no-cache' }).then(r => r.json())));
     PLAN = plan; SETS = sets; QUESTIONS = questions;
+    if (cloudReady()) {
+      sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
+      const { data } = await sb.auth.getSession();
+      user = data.session?.user || null;
+      sb.auth.onAuthStateChange((_e, session) => { user = session?.user || null; });
+      if (!user && !location.hash.startsWith('#/login')) location.hash = '#/login';
+    }
     window.addEventListener('hashchange', route);
     route();
     const inQuiz = () => location.hash.startsWith('#/quiz/');
