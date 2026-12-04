@@ -110,7 +110,7 @@ main { max-width: 680px; margin: 0 auto; padding: 8px 20px 32px; outline: none; 
   flex: none; width: 36px; height: 36px; border-radius: 50%;
   border: 1.6px solid var(--form); color: var(--form);
   display: inline-grid; place-items: center;
-  font-size: 13px; font-weight: 800; line-height: 1; background: transparent;
+  font-size: 13px; font-weight: 800; line-height: 1; background: var(--surface);
   transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
 }
 .bubble.filled {
@@ -413,3 +413,27 @@ input[type=time]:disabled { opacity: .45; }
 .menu-item.danger { color: var(--form); }
 .btn.danger { background: var(--form-soft); color: var(--form); }
 body.locked .account { display: none; }
+
+/* ---------- arka plan: çalışma defteri ---------- */
+:root { --rule: rgba(64, 110, 190, .13); --margin: rgba(214, 51, 108, .28); --glow-alpha: .12; }
+:root[data-theme="dark"] { --rule: rgba(150, 175, 230, .08); --margin: rgba(240, 122, 163, .22); --glow-alpha: .16; }
+body { position: relative; isolation: isolate; }
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+/* defter çizgileri + solda kenar boşluğu çizgisi */
+body::before {
+  background:
+    linear-gradient(to right, transparent calc(max(14px, (100vw - 680px) / 2 - 10px)), var(--margin) calc(max(14px, (100vw - 680px) / 2 - 10px)) calc(max(14px, (100vw - 680px) / 2 - 8.5px)), transparent calc(max(14px, (100vw - 680px) / 2 - 8.5px))),
+    repeating-linear-gradient(to bottom, transparent 0 31px, var(--rule) 31px 32px);
+  background-position: 0 0, 0 18px;
+}
+/* masa lambası gibi: üstten gelen hafif sıcak ışık */
+body::after {
+  background:
+    radial-gradient(70vmax 40vmax at 50% -12%, color-mix(in srgb, var(--form) calc(var(--glow-alpha) * 100%), transparent), transparent 72%),
+    linear-gradient(to bottom, transparent 70%, color-mix(in srgb, var(--paper) 70%, transparent));
+}
+/* desenin üstündeki yüzeyler net kalsın */
+.day, .card, .quiz, .task, .opt { position: relative; }
+.hero { position: relative; }
+.topbar { background: color-mix(in srgb, var(--paper) 72%, transparent); }
+@media print { body::before, body::after { display: none; } }
