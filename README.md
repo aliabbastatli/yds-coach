@@ -19,8 +19,8 @@ Kişisel YDS çalışma uygulaması: 115 günlük plan (4 Aralık 2026 → YDS/1
 1. **Yayınlama:** Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`. Ücretsiz hesapta Pages için repo public olmalı (Settings → General → Change visibility).
 2. **Mail sırları:** Settings → Secrets and variables → Actions → *New repository secret*:
    - `MAIL_USER` = gönderen Yandex adresi
-   - `MAIL_PASS` = Yandex **uygulama şifresi** (normal şifre değil)
-   - `MAIL_TO` = mailin gideceği adres
+   - `YANDEX_PASS` = Yandex **uygulama şifresi** (normal şifre değil)
+   - `MAIL_TO` = mailin gideceği adres (isteğe bağlı; yoksa `MAIL_USER` adresine gider)
 3. **Mail testi:** Actions → *Günlük YDS maili* → *Run workflow*.
 4. **Senkron token'ı:** GitHub → Settings → Developer settings → Fine-grained tokens → yalnızca bu repo, *Contents: Read and write*. Token'ı uygulamadaki **Ayarlar** sayfasına her cihazda bir kez gir.
 

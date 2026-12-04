@@ -21,8 +21,8 @@ jobs:
       - name: Maili gönder
         env:
           MAIL_USER: ${{ secrets.MAIL_USER }}
-          MAIL_PASS: ${{ secrets.MAIL_PASS }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_PASS: ${{ secrets.YANDEX_PASS || secrets.MAIL_PASS }}
+          MAIL_TO: ${{ secrets.MAIL_TO || secrets.MAIL_USER }}
           SITE_URL: https://aliabbastatli.github.io/yds-coach/
         run: |
           MODE="${{ github.event.inputs.mode }}"
