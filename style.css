@@ -205,6 +205,9 @@ code { font-size: .9em; background: var(--paper); padding: 1px 6px; border-radiu
 .bubble.missed:not(.filled) { background: var(--form-soft); }
 .bubble.today { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--form); }
 .bubble.sm.today { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3.5px var(--form); }
+.day-bubble.locked-day { cursor: default; }
+.day-bubble.locked-day:active { transform: none; }
+.day-bubble.locked-day:not(.filled):not(.missed) { opacity: .6; }
 
 /* ---------- test ---------- */
 .quiz { padding: 20px; }

@@ -100,7 +100,8 @@ def bubble(label, state, size=30):
 
 def build(slot, today, progress):
     days = PLAN["days"]
-    start = dt.date.fromisoformat(PLAN["start"])
+    # Her kullanıcının programı kendi başlangıç gününden sayılır (uygulama ilk girişte yazar).
+    start = dt.date.fromisoformat((progress or {}).get("start") or PLAN["start"])
     exam = dt.date.fromisoformat(PLAN["exam"])
     n = (today - start).days + 1
     if n < 1 or n > len(days):

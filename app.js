@@ -93,6 +93,9 @@
       if (!cur || (v.u || 0) > (cur.u || 0)) out.days[d] = v;
     }
     for (const [w, n] of Object.entries(b.wrong || {})) out.wrong[w] = Math.max(out.wrong[w] || 0, n);
+    // Her kullanıcının programı kendi başlangıç gününden sayılır; iki kayıt varsa erken olanı geçerli.
+    const starts = [a.start, b.start].filter(Boolean).sort();
+    if (starts.length) out.start = starts[0];
     return out;
   }
 
@@ -109,14 +112,39 @@
       const remote = await fetchRemote();
       if (remote) progress = mergeProgress(remote, progress);
       saveLocal();
-      if (ls.get(LS.dirty) || !remote) scheduleSave(0);
+      const startAdded = ensureStart();
+      if (ls.get(LS.dirty) || !remote || startAdded) scheduleSave(0);
       setSync('Senkron ✓');
+      ensureReminder();
     } catch (e) {
       setSync(`Senkron hatası: ${e.message || e}. Değişiklikler cihazda tutuluyor.`);
     }
   }
 
+  // İlk girişte hatırlatma otomatik açılır (08:30 ve 20:30, her gün). Kullanıcı Ayarlar'dan değiştirebilir ya da kapatabilir.
+  // Satır zaten varsa (kullanıcı ayarı değiştirmiş ya da kapatmışsa) dokunulmaz.
+  let reminderChecked = null;
+  async function ensureReminder() {
+    if (!sb || !user || reminderChecked === user.id) return;
+    reminderChecked = user.id;
+    try {
+      const { data, error } = await sb.from('reminders').select('user_id').eq('user_id', user.id).maybeSingle();
+      if (error || data) return;
+      await sb.from('reminders').insert({
+        user_id: user.id, email: user.email, enabled: true, morning: '08:30', evening: '20:30',
+        weekdays: [1, 2, 3, 4, 5, 6, 7], tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul',
+      });
+    } catch { reminderChecked = null; }
+  }
+
   function saveLocal() { ls.set(LS.progress, JSON.stringify(progress)); }
+  // Başlangıç günü yoksa hesabın açıldığı gün (İstanbul saatiyle) yazılır. Yeni kullanıcı Gün 1'den başlar.
+  function ensureStart() {
+    if (progress.start) return false;
+    const created = user?.created_at ? new Date(user.created_at) : new Date();
+    progress.start = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(created);
+    return true;
+  }
   function loadLocal() {
     try { progress = JSON.parse(ls.get(LS.progress, '')) || EMPTY(); } catch { progress = EMPTY(); }
   }
@@ -162,9 +190,16 @@
     return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   }
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+  const userStart = () => progress.start || todayISO();
   function todayDayNo() {
-    const n = daysBetween(PLAN.start, todayISO()) + 1;
+    const n = daysBetween(userStart(), todayISO()) + 1;
     return Math.min(Math.max(n, 1), PLAN.days.length);
+  }
+  // Gün n'in bu kullanıcı için tarihi
+  function dayDate(n) {
+    const d = new Date(userStart() + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n - 1);
+    return d.toISOString().slice(0, 10);
   }
   const GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
   function fmtDate(iso) {
@@ -263,12 +298,10 @@
 
   function viewHome() {
     const n = todayDayNo();
-    const before = daysBetween(PLAN.start, todayISO()) < 0;
     const examLeft = Math.max(daysBetween(todayISO(), PLAN.exam), 0);
     const total = PLAN.days.length;
     const pct = Math.round((doneCount() / total) * 100);
     $app.innerHTML = `
-      ${before ? `<p class="notice">Program ${fmtDate(PLAN.start)} günü başlıyor.</p>` : ''}
       <section class="hero">
         <div class="hero-day"><span class="hero-label">Gün</span><span class="hero-num">${n}</span><span class="hero-of">/ ${total}</span></div>
         <dl class="hero-facts">
@@ -278,7 +311,7 @@
         </dl>
         <div class="meter" role="img" aria-label="Programın yüzde ${pct}'i tamamlandı"><span style="width:${pct}%"></span></div>
       </section>
-      ${missedCount() ? `<p class="notice"><a href="#/plan">${missedCount()} geçmiş gün yarım kaldı</a>, plandaki pembe halkalar onlar.</p>` : ''}
+      ${missedCount() ? `<p class="notice">${missedCount()} gün tamamlanmadan geçti. Geçmiş günler tekrar açılmaz; bugüne odaklan, tekrar testleri eksikleri kapatır.</p>` : ''}
       ${dayCard(n)}`;
     bindDayCard(n);
   }
@@ -301,7 +334,7 @@
     ].filter(Boolean);
     return `<section class="day">
       <header class="day-head">
-        <p class="day-meta"><span class="phase phase-${info.phase[0]}">${esc(phaseName(info.phase))}</span>${fmtDate(info.date)}</p>
+        <p class="day-meta"><span class="phase phase-${info.phase[0]}">${esc(phaseName(info.phase))}</span>${fmtDate(dayDate(n))}</p>
         <h1 class="day-topic">${esc(info.topic)}</h1>
         ${info.note ? `<p class="flag">${esc(info.note)}</p>` : ''}
         <ul class="day-facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>
@@ -314,10 +347,7 @@
         <div class="row"><input id="manual" type="text" inputmode="numeric" value="${esc(p.scores?.manual?.c ?? '')}"><span class="muted">/ ${info.questionCount}</span><button class="btn ghost" id="saveManual">Kaydet</button></div></div>` : ''}
       <div class="day-actions">
         <button class="btn ${p.done ? 'done' : 'primary'}" id="toggleDone" aria-pressed="${!!p.done}">${p.done ? 'Gün tamamlandı' : 'Günü tamamladım'}</button>
-        <nav class="day-nav" aria-label="Günler arasında geçiş">
-          ${n > 1 ? `<a class="btn ghost" href="#/day/${n - 1}" aria-label="Önceki gün">‹ ${n - 1}</a>` : ''}
-          ${n < PLAN.days.length ? `<a class="btn ghost" href="#/day/${n + 1}" aria-label="Sonraki gün">${n + 1} ›</a>` : ''}
-        </nav>
+        ${n < PLAN.days.length ? `<span class="muted">Gün ${n + 1} yarın açılır.</span>` : ''}
       </div>
     </section>`;
   }
@@ -340,14 +370,14 @@
   }
 
   function viewDay(n) {
-    $app.innerHTML = `<a class="back" href="#/plan">Plan</a>${dayCard(n)}`;
+    $app.innerHTML = dayCard(n);
     bindDayCard(n);
   }
 
   function viewWordsOfDay(n, mode = 'list') {
     const info = dayInfo(n);
     const ws = setWords(info.set);
-    const head = `<a class="back" href="#/day/${n}">Gün ${n}</a>
+    const head = `<a class="back" href="#/">Bugün</a>
       <h1 class="page-title">Set ${info.set}, ${esc(info.setLabel)}</h1>
       <div class="seg" role="tablist" aria-label="Görünüm">
         <button type="button" role="tab" data-mode="list" aria-pressed="${mode === 'list'}">Liste</button>
@@ -405,6 +435,7 @@
   function viewPlan() {
     const today = todayDayNo();
     let html = `<h1 class="page-title">Plan</h1>
+      <p class="muted" style="margin-bottom:10px">Her gün sadece o günün çalışması açılır. Geçmiş ve gelecek günler burada yalnızca durumunu gösterir.</p>
       <p class="legend"><span><i class="bubble filled sm"></i>tamamlandı</span><span><i class="bubble missed sm"></i>yarım kaldı</span><span><i class="bubble today sm"></i>bugün</span><span><i class="bubble special sm"></i>tekrar / deneme</span></p>`;
     for (let w = 0; w < Math.ceil(PLAN.days.length / 7); w++) {
       const days = PLAN.days.slice(w * 7, w * 7 + 7);
@@ -412,7 +443,13 @@
       for (const d of days) {
         const done = progress.days[d.day]?.done;
         const cls = ['bubble', 'day-bubble', done ? 'filled' : '', d.day === today ? 'today' : '', !done && d.day < today ? 'missed' : '', /DENEME|SINAV|TEKRAR|FAZ/.test(d.topic) ? 'special' : ''].join(' ');
-        html += `<a class="${cls}" href="#/day/${d.day}" aria-label="Gün ${d.day}, ${esc(d.topic)}${done ? ', tamamlandı' : ''}"><b>${d.day}</b><small>${d.date.slice(8, 10)}.${d.date.slice(5, 7)}</small></a>`;
+        // Sadece bugün açılabilir; diğer günler yalnızca durum gösterir.
+        const date = dayDate(d.day);
+        const label = `Gün ${d.day}, ${esc(d.topic)}${done ? ', tamamlandı' : ''}`;
+        const inner = `<b>${d.day}</b><small>${date.slice(8, 10)}.${date.slice(5, 7)}</small>`;
+        html += d.day === today
+          ? `<a class="${cls}" href="#/" aria-label="${label}, bugün">${inner}</a>`
+          : `<span class="${cls} locked-day" role="img" aria-label="${label}" title="${esc(d.topic)}">${inner}</span>`;
       }
       html += `</div></section>`;
     }
@@ -750,6 +787,12 @@
     document.body.classList.toggle('locked', locked);
     updateAccount();
     if (locked) { if (parts[0] !== 'login') history.replaceState(null, '', location.pathname + '#/login'); viewLogin(); window.scrollTo(0, 0); return; }
+    // Günler arasında gezinme yok: gün, kelime listesi ve testler yalnızca bugün için açılır.
+    if ((parts[0] === 'day' || parts[0] === 'quiz') && num(parts[1]) !== todayDayNo()) {
+      history.replaceState(null, '', location.pathname + '#/');
+      toast('Sadece bugünün çalışması açılır', 'info', 2200);
+      viewHome(); window.scrollTo(0, 0); return;
+    }
     if (!parts.length) viewHome();
     else if (parts[0] === 'plan') viewPlan();
     else if (parts[0] === 'words') viewAllWords();
