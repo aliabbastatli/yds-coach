@@ -28,7 +28,6 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
-CATCH_UP = dt.timedelta(hours=3)   # GitHub cron gecikirse en fazla 3 saat sonrasına kadar gönder
 
 SB_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
 SB_KEY = os.environ.get("SUPABASE_SECRET_KEY", "").strip()
@@ -252,22 +251,27 @@ def send_brevo(to, subject, text, body):
 
 # ---------- zamanlama ----------
 def due_slots(rem, now_utc):
-    """Kullanıcının saat diliminde saati gelmiş ve bugün gönderilmemiş slotları döner."""
+    """Saati geçmiş ve bugün henüz gönderilmemiş slotları döner: (bugün, gönderilecekler, atlanacaklar).
+
+    Zamanlayıcı gecikse bile mail kaybolmasın diye saat geçtikten sonra gün bitene kadar gönderilir.
+    Akşam saati de geçmişse sabah maili atlanır, sadece akşam maili gider (iki mail art arda gelmesin).
+    """
     tz = ZoneInfo(rem.get("tz") or "Europe/Istanbul")
     now = now_utc.astimezone(tz)
     today = now.date()
     if rem.get("weekdays") and now.isoweekday() not in rem["weekdays"]:
-        return today, []
-    out = []
+        return today, [], []
+    passed = {}
     for slot in ("morning", "evening"):
         t = rem.get(slot)
         if not t or rem.get(f"last_{slot}") == today.isoformat():
             continue
         hh, mm = map(int, t[:5].split(":"))
-        at = dt.datetime.combine(today, dt.time(hh, mm), tzinfo=tz)
-        if at <= now <= at + CATCH_UP:
-            out.append(slot)
-    return today, out
+        if now >= dt.datetime.combine(today, dt.time(hh, mm), tzinfo=tz):
+            passed[slot] = True
+    if passed.get("morning") and passed.get("evening"):
+        return today, ["evening"], ["morning"]
+    return today, list(passed), []
 
 
 def run(dry):
@@ -275,9 +279,13 @@ def run(dry):
     now = dt.datetime.now(dt.timezone.utc)
     plan = []
     for r in rems:
-        today, slots = due_slots(r, now)
+        today, slots, skips = due_slots(r, now)
         for s in slots:
             plan.append((r, today, s))
+        for s in skips:
+            print(f"{r['email']}: {s} maili geç kaldı, akşam maili yerine gidecek.")
+            if not dry:
+                mark_sent(r["user_id"], s, today)
     if not plan:
         print(f"{len(rems)} aktif hatırlatma var, şu an zamanı gelen yok.")
         return
