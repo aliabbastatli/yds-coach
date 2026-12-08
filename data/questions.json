@@ -1,25 +1,2557 @@
 {
-  "1": {
-    "grammar": [
-      {"q": "Water ______ at 100 degrees Celsius at sea level.", "o": ["is boiling", "boiled", "boils", "has boiled", "was boiling"], "a": 2, "e": "Genel doğru → Present Simple: boils."},
-      {"q": "Look! The children ______ in the garden despite the rain.", "o": ["play", "are playing", "played", "have played", "plays"], "a": 1, "e": "'Look!' şu an olan bir olayı gösterir → Present Continuous."},
-      {"q": "Currently, many companies ______ new ways to reduce their energy costs.", "o": ["look for", "looked for", "have looked", "are looking for", "will look"], "a": 3, "e": "'Currently' sinyali → Present Continuous."},
-      {"q": "This old car ______ to my uncle, not to me.", "o": ["is belonging", "belonged to be", "belongs", "are belonging", "belong"], "a": 2, "e": "'belong' durum fiilidir, -ing almaz. Özne tekil → belongs."},
-      {"q": "The number of people who work from home ______ steadily these days.", "o": ["is increasing", "increases", "increased", "increase", "has increase"], "a": 0, "e": "'these days' + değişen eğilim → Present Continuous. 'The number of' tekil fiil alır."},
-      {"q": "Regular exercise helps people ______ a healthy weight.", "o": ["reveal", "occur", "claim", "maintain", "indicate"], "a": 3, "e": "maintain a healthy weight = sağlıklı kiloyu korumak."},
-      {"q": "Wearing a seat belt can ______ serious injuries in a car accident.", "o": ["achieve", "prevent", "establish", "obtain", "enhance"], "a": 1, "e": "prevent injuries = yaralanmaları önlemek."},
-      {"q": "Recent studies ______ that sleep plays a key role in memory.", "o": ["avoid", "require", "reveal", "occur", "reduce"], "a": 2, "e": "Studies reveal that… = çalışmalar …ı ortaya koyuyor."},
-      {"q": "Most scientists ______ that climate change is mainly caused by human activity.", "o": ["are believing", "believes", "believe", "is believing", "believed to"], "a": 2, "e": "'believe' durum fiilidir, -ing almaz. Özne çoğul → believe."},
-      {"q": "Earthquakes usually ______ without any warning.", "o": ["provide", "occur", "consider", "ensure", "determine"], "a": 1, "e": "occur = meydana gelmek. 'usually' → Present Simple."}
+ "1": {
+  "grammar": [
+   {
+    "q": "Water ______ at 100 degrees Celsius at sea level.",
+    "o": [
+     "is boiling",
+     "boiled",
+     "boils",
+     "has boiled",
+     "was boiling"
     ],
-    "reading": {
-      "title": "Sleep and Health",
-      "text": "Recent studies indicate that sleep affects almost every part of our health. Scientists claim that adults require seven to nine hours of sleep each night in order to maintain a healthy body and mind. When people sleep less, the risk of heart disease increases, and their ability to concentrate decreases. Researchers have also revealed that many memory problems occur when the brain does not get enough deep sleep. To determine the cause, they obtained data from thousands of volunteers. The results show that regular sleep can prevent many illnesses and enhance learning. Therefore, experts suggest that people should avoid using phones before bed and consider establishing a fixed bedtime. These simple habits can ensure better health and help people achieve their goals.",
-      "questions": [
-        {"q": "According to the passage, what happens when people sleep less?", "o": ["They need fewer hours of rest", "Their risk of heart disease increases", "Their memory improves", "They learn faster", "They stop using phones"], "a": 1, "e": "Metin: 'When people sleep less, the risk of heart disease increases'."},
-        {"q": "The word \"prevent\" in the passage is closest in meaning to ______.", "o": ["cause", "stop", "increase", "reveal", "require"], "a": 1, "e": "prevent = önlemek, durdurmak → stop."},
-        {"q": "Which of the following is NOT recommended in the passage?", "o": ["having a fixed bedtime", "avoiding phones before bed", "sleeping seven to nine hours", "working late at night", "getting regular sleep"], "a": 3, "e": "Geç saate kadar çalışmak metinde önerilmiyor."}
-      ]
+    "a": 2,
+    "e": "Genel doğru → Present Simple: boils."
+   },
+   {
+    "q": "Look! The children ______ in the garden despite the rain.",
+    "o": [
+     "play",
+     "are playing",
+     "played",
+     "have played",
+     "plays"
+    ],
+    "a": 1,
+    "e": "'Look!' şu an olan bir olayı gösterir → Present Continuous."
+   },
+   {
+    "q": "Currently, many companies ______ new ways to reduce their energy costs.",
+    "o": [
+     "look for",
+     "looked for",
+     "have looked",
+     "are looking for",
+     "will look"
+    ],
+    "a": 3,
+    "e": "'Currently' sinyali → Present Continuous."
+   },
+   {
+    "q": "This old car ______ to my uncle, not to me.",
+    "o": [
+     "is belonging",
+     "belonged to be",
+     "belongs",
+     "are belonging",
+     "belong"
+    ],
+    "a": 2,
+    "e": "'belong' durum fiilidir, -ing almaz. Özne tekil → belongs."
+   },
+   {
+    "q": "The number of people who work from home ______ steadily these days.",
+    "o": [
+     "is increasing",
+     "increases",
+     "increased",
+     "increase",
+     "has increase"
+    ],
+    "a": 0,
+    "e": "'these days' + değişen eğilim → Present Continuous. 'The number of' tekil fiil alır."
+   },
+   {
+    "q": "Regular exercise helps people ______ a healthy weight.",
+    "o": [
+     "reveal",
+     "occur",
+     "claim",
+     "maintain",
+     "indicate"
+    ],
+    "a": 3,
+    "e": "maintain a healthy weight = sağlıklı kiloyu korumak."
+   },
+   {
+    "q": "Wearing a seat belt can ______ serious injuries in a car accident.",
+    "o": [
+     "achieve",
+     "prevent",
+     "establish",
+     "obtain",
+     "enhance"
+    ],
+    "a": 1,
+    "e": "prevent injuries = yaralanmaları önlemek."
+   },
+   {
+    "q": "Recent studies ______ that sleep plays a key role in memory.",
+    "o": [
+     "avoid",
+     "require",
+     "reveal",
+     "occur",
+     "reduce"
+    ],
+    "a": 2,
+    "e": "Studies reveal that… = çalışmalar …ı ortaya koyuyor."
+   },
+   {
+    "q": "Most scientists ______ that climate change is mainly caused by human activity.",
+    "o": [
+     "are believing",
+     "believes",
+     "believe",
+     "is believing",
+     "believed to"
+    ],
+    "a": 2,
+    "e": "'believe' durum fiilidir, -ing almaz. Özne çoğul → believe."
+   },
+   {
+    "q": "Earthquakes usually ______ without any warning.",
+    "o": [
+     "provide",
+     "occur",
+     "consider",
+     "ensure",
+     "determine"
+    ],
+    "a": 1,
+    "e": "occur = meydana gelmek. 'usually' → Present Simple."
+   }
+  ],
+  "reading": {
+   "title": "Sleep and Health",
+   "text": "Recent studies indicate that sleep affects almost every part of our health. Scientists claim that adults require seven to nine hours of sleep each night in order to maintain a healthy body and mind. When people sleep less, the risk of heart disease increases, and their ability to concentrate decreases. Researchers have also revealed that many memory problems occur when the brain does not get enough deep sleep. To determine the cause, they obtained data from thousands of volunteers. The results show that regular sleep can prevent many illnesses and enhance learning. Therefore, experts suggest that people should avoid using phones before bed and consider establishing a fixed bedtime. These simple habits can ensure better health and help people achieve their goals.",
+   "questions": [
+    {
+     "q": "According to the passage, what happens when people sleep less?",
+     "o": [
+      "They need fewer hours of rest",
+      "Their risk of heart disease increases",
+      "Their memory improves",
+      "They learn faster",
+      "They stop using phones"
+     ],
+     "a": 1,
+     "e": "Metin: 'When people sleep less, the risk of heart disease increases'."
+    },
+    {
+     "q": "The word \"prevent\" in the passage is closest in meaning to ______.",
+     "o": [
+      "cause",
+      "stop",
+      "increase",
+      "reveal",
+      "require"
+     ],
+     "a": 1,
+     "e": "prevent = önlemek, durdurmak → stop."
+    },
+    {
+     "q": "Which of the following is NOT recommended in the passage?",
+     "o": [
+      "having a fixed bedtime",
+      "avoiding phones before bed",
+      "sleeping seven to nine hours",
+      "working late at night",
+      "getting regular sleep"
+     ],
+     "a": 3,
+     "e": "Geç saate kadar çalışmak metinde önerilmiyor."
     }
+   ]
+  },
+  "notes": {
+   "kural": "Present Simple (V1 / V1+s): genel doğrular, alışkanlıklar, kalıcı durumlar. Present Continuous (am/is/are + V-ing): şu an olan, geçici durumlar ve değişen eğilimler.",
+   "sinyal": "always, usually, often, generally, every day, rarely ↔ now, at the moment, currently, these days, nowadays, increasingly",
+   "tuzak": "Durum fiilleri (know, believe, belong, contain, consist of, seem, need, prefer, own) -ing almaz.",
+   "ornek": [
+    "Water boils at 100 °C.",
+    "Prices are rising these days."
+   ]
   }
+ },
+ "2": {
+  "notes": {
+   "kural": "Present Perfect (have/has + V3): geçmişte başlayıp etkisi ya da sonucu şimdiye uzanan eylemler. Present Perfect Continuous (have/has been + V-ing): süreç ve süre vurgusu.",
+   "sinyal": "since, for, already, yet, just, ever, never, so far, up to now, recently, lately, over the past/last … years",
+   "tuzak": "Belirli bir geçmiş zaman (yesterday, in 2010, … ago) varsa Present Perfect değil Past Simple gelir.",
+   "ornek": [
+    "Scientists have discovered several new species so far this year.",
+    "She has been working here since 2020."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "Since the 1990s, the number of internet users ______ dramatically.",
+    "o": [
+     "increased",
+     "increases",
+     "had increased",
+     "is increasing",
+     "has increased"
+    ],
+    "a": 4,
+    "e": "since + başlangıç zamanı → Present Perfect."
+   },
+   {
+    "q": "I ______ this book yet, so please don't tell me the ending.",
+    "o": [
+     "didn't finish",
+     "wasn't finishing",
+     "hadn't finished",
+     "don't finish",
+     "haven't finished"
+    ],
+    "a": 4,
+    "e": "yet → Present Perfect (olumsuz)."
+   },
+   {
+    "q": "She looks tired because she ______ in the garden all morning.",
+    "o": [
+     "worked",
+     "works",
+     "has been working",
+     "had worked",
+     "will work"
+    ],
+    "a": 2,
+    "e": "Şu anki sonucu (yorgunluk) olan süreç → Present Perfect Continuous."
+   },
+   {
+    "q": "The company ______ its first factory in 1985.",
+    "o": [
+     "has been opening",
+     "opened",
+     "had been opening",
+     "has opened",
+     "opens"
+    ],
+    "a": 1,
+    "e": "in 1985 belirli geçmiş zaman → Past Simple."
+   },
+   {
+    "q": "Over the past few years, scientists ______ a great deal about the human brain.",
+    "o": [
+     "had learnt",
+     "have learnt",
+     "learn",
+     "are learning",
+     "learnt"
+    ],
+    "a": 1,
+    "e": "over the past few years → Present Perfect."
+   },
+   {
+    "q": "\"How long ______ English?\" \"For about three years.\"",
+    "o": [
+     "are you learning",
+     "had you learnt",
+     "do you learn",
+     "did you learn",
+     "have you been learning"
+    ],
+    "a": 4,
+    "e": "How long + hâlâ süren eylem → Present Perfect Continuous."
+   }
+  ]
+ },
+ "3": {
+  "notes": {
+   "kural": "Past Simple: geçmişte bitmiş tek ya da art arda eylemler. Past Continuous (was/were + V-ing): geçmişte belli bir anda sürmekte olan eylem; uzun eylemi kısa eylem keser.",
+   "sinyal": "yesterday, last week, … ago, in 1999 ↔ while, as, at that moment, at 8 pm yesterday",
+   "tuzak": "while genelde uzun (Continuous) eylemle, when genelde kısa (Simple) eylemle gelir.",
+   "ornek": [
+    "While I was reading, the phone rang.",
+    "They moved to Ankara two years ago."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "While she ______ dinner, the lights went out.",
+    "o": [
+     "cooks",
+     "cooked",
+     "was cooking",
+     "had been cooked",
+     "has cooked"
+    ],
+    "a": 2,
+    "e": "Işıklar sönerken süren uzun eylem → Past Continuous."
+   },
+   {
+    "q": "Columbus ______ America in 1492.",
+    "o": [
+     "reaches",
+     "has reached",
+     "had been reaching",
+     "was reaching",
+     "reached"
+    ],
+    "a": 4,
+    "e": "Belirli geçmiş, bitmiş olay → Past Simple."
+   },
+   {
+    "q": "At 9 o'clock last night, we ______ a documentary about climate change.",
+    "o": [
+     "had watched",
+     "have watched",
+     "watched",
+     "watch",
+     "were watching"
+    ],
+    "a": 4,
+    "e": "Geçmişte belli bir anda süren eylem → Past Continuous."
+   },
+   {
+    "q": "I ______ my old teacher while I was walking to work this morning.",
+    "o": [
+     "had been seeing",
+     "see",
+     "saw",
+     "have seen",
+     "was seeing"
+    ],
+    "a": 2,
+    "e": "Uzun eylemi kesen kısa eylem → Past Simple."
+   },
+   {
+    "q": "The children were playing outside ______ it suddenly started to rain.",
+    "o": [
+     "until",
+     "when",
+     "during",
+     "while",
+     "since"
+    ],
+    "a": 1,
+    "e": "Kısa, ani olayı bağlar → when."
+   },
+   {
+    "q": "Two hundred years ago, most people ______ in rural areas.",
+    "o": [
+     "will live",
+     "lived",
+     "are living",
+     "live",
+     "have lived"
+    ],
+    "a": 1,
+    "e": "… ago → Past Simple; geçmişteki genel durum."
+   }
+  ]
+ },
+ "4": {
+  "notes": {
+   "kural": "Past Perfect (had + V3): geçmişteki iki olaydan daha önce olanı. used to + V1: geçmişte olup artık olmayan alışkanlık ya da durum. would + V1: geçmişte tekrarlanan eylem.",
+   "sinyal": "by the time, before, after, already, until then; in the past, when I was a child",
+   "tuzak": "be/get used to + V-ing = alışkın olmak / alışmak; used to + V1 ile karıştırma. would durum fiilleriyle (live, have, be) kullanılmaz.",
+   "ornek": [
+    "When we arrived, the film had already started.",
+    "I used to live in Izmir."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "When we arrived at the cinema, the film ______.",
+    "o": [
+     "has already started",
+     "will already start",
+     "had already started",
+     "already starts",
+     "is already starting"
+    ],
+    "a": 2,
+    "e": "Varmadan önce olmuş olay → Past Perfect."
+   },
+   {
+    "q": "I ______ live in Izmir, but now I live in Ankara.",
+    "o": [
+     "am used to",
+     "was using to",
+     "used to",
+     "use to",
+     "got used to"
+    ],
+    "a": 2,
+    "e": "Geçmişte olup artık olmayan durum → used to + V1."
+   },
+   {
+    "q": "She ______ working night shifts, so she doesn't mind them.",
+    "o": [
+     "was used",
+     "would",
+     "uses to",
+     "used to",
+     "is used to"
+    ],
+    "a": 4,
+    "e": "be used to + V-ing = alışkın olmak."
+   },
+   {
+    "q": "After he ______ his homework, he went out to play football.",
+    "o": [
+     "was finishing",
+     "had finished",
+     "has finished",
+     "finishes",
+     "would finish"
+    ],
+    "a": 1,
+    "e": "Dışarı çıkmadan önce biten iş → Past Perfect."
+   },
+   {
+    "q": "When I was a child, my grandmother ______ us stories every night.",
+    "o": [
+     "had told",
+     "tells",
+     "would tell",
+     "has told",
+     "is telling"
+    ],
+    "a": 2,
+    "e": "Geçmişte tekrarlanan eylem → would + V1."
+   },
+   {
+    "q": "By the time the police arrived, the thief ______.",
+    "o": [
+     "escaped",
+     "has escaped",
+     "escapes",
+     "had escaped",
+     "was escaping"
+    ],
+    "a": 3,
+    "e": "by the time + Past Simple → Past Perfect."
+   }
+  ]
+ },
+ "5": {
+  "notes": {
+   "kural": "will: anlık karar, tahmin, söz. be going to: önceden planlanmış niyet ya da kanıta dayalı tahmin. Present Continuous: kesinleşmiş plan. Future Continuous (will be + V-ing): gelecekte belli bir anda sürecek eylem. Future Perfect (will have + V3): gelecekteki bir zamandan önce bitmiş olacak eylem.",
+   "sinyal": "tomorrow, next year, soon; this time tomorrow (Future Continuous); by + gelecek zaman (Future Perfect)",
+   "tuzak": "Zaman bağlaçlarından (when, as soon as, before, until, by the time) sonra will gelmez, Present Simple gelir.",
+   "ornek": [
+    "By 2030, scientists will have found a cure.",
+    "This time tomorrow, I will be flying to Berlin."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "By 2030, scientists ______ a cure for this disease.",
+    "o": [
+     "will find",
+     "have found",
+     "will have found",
+     "find",
+     "are finding"
+    ],
+    "a": 2,
+    "e": "by + gelecek zaman → Future Perfect."
+   },
+   {
+    "q": "This time tomorrow, I ______ on a beach in Antalya.",
+    "o": [
+     "will have lain",
+     "will lie",
+     "am lying",
+     "lie",
+     "will be lying"
+    ],
+    "a": 4,
+    "e": "this time tomorrow → Future Continuous."
+   },
+   {
+    "q": "Look at those dark clouds! It ______ rain.",
+    "o": [
+     "is",
+     "shall have",
+     "would",
+     "is going to",
+     "will"
+    ],
+    "a": 3,
+    "e": "Kanıta dayalı tahmin → be going to."
+   },
+   {
+    "q": "I'll call you as soon as I ______ home.",
+    "o": [
+     "will have got",
+     "will get",
+     "get",
+     "am getting",
+     "got"
+    ],
+    "a": 2,
+    "e": "Zaman bağlacından sonra Present Simple."
+   },
+   {
+    "q": "We ______ for Berlin next Monday; we have already bought the tickets.",
+    "o": [
+     "are leaving",
+     "had left",
+     "would leave",
+     "left",
+     "will have left"
+    ],
+    "a": 0,
+    "e": "Kesinleşmiş plan → Present Continuous."
+   },
+   {
+    "q": "\"The phone is ringing.\" \"I ______ it.\"",
+    "o": [
+     "am answering",
+     "answer",
+     "will answer",
+     "am going to answer",
+     "will have answered"
+    ],
+    "a": 2,
+    "e": "Anlık karar → will."
+   }
+  ]
+ },
+ "6": {
+  "notes": {
+   "kural": "Zaman bağlaçlı cümlelerde iki yarımın zamanı uyumlu olmalı. Gelecek anlamındaki yan cümle Present Simple ya da Present Perfect alır.",
+   "sinyal": "when, while, as, as soon as, once, before, after, until, by the time, since",
+   "tuzak": "by the time + Past Simple → ana cümle Past Perfect; by the time + Present Simple → Future Perfect. since + geçmiş an → ana cümle Present Perfect.",
+   "ornek": [
+    "By the time you get here, we will have finished.",
+    "She has lived here since she was a child."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "By the time you get here, we ______ dinner.",
+    "o": [
+     "had finished",
+     "have finished",
+     "will have finished",
+     "will finish",
+     "finished"
+    ],
+    "a": 2,
+    "e": "by the time + Present Simple → Future Perfect."
+   },
+   {
+    "q": "She has lived in London ______ she was a child.",
+    "o": [
+     "when",
+     "since",
+     "while",
+     "until",
+     "before"
+    ],
+    "a": 1,
+    "e": "Present Perfect + geçmişteki başlangıç → since."
+   },
+   {
+    "q": "Don't go out ______ the rain stops.",
+    "o": [
+     "as",
+     "by the time",
+     "until",
+     "since",
+     "while"
+    ],
+    "a": 2,
+    "e": "Yağmur durana kadar → until."
+   },
+   {
+    "q": "______ I finish this report, I'll join you for lunch.",
+    "o": [
+     "Although",
+     "While",
+     "Since",
+     "As soon as",
+     "Until"
+    ],
+    "a": 3,
+    "e": "Rapor biter bitmez → as soon as."
+   },
+   {
+    "q": "The meeting had already ended ______ I arrived.",
+    "o": [
+     "unless",
+     "by the time",
+     "since",
+     "as long as",
+     "until"
+    ],
+    "a": 1,
+    "e": "Ana cümle Past Perfect → by the time + Past Simple."
+   },
+   {
+    "q": "______ he was waiting for the bus, he read the newspaper.",
+    "o": [
+     "Until",
+     "Before",
+     "By the time",
+     "Since",
+     "While"
+    ],
+    "a": 4,
+    "e": "Aynı anda süren iki eylem → while."
+   }
+  ]
+ },
+ "8": {
+  "notes": {
+   "kural": "can / be able to: şimdiki yetenek. could: geçmişte genel yetenek. was/were able to (managed to): geçmişte belirli bir durumda başarılan eylem. may / can / could: izin (may daha resmi).",
+   "sinyal": "ability, permission; when I was young; next year (will be able to)",
+   "tuzak": "Gelecekte yetenek için will be able to kullanılır (will can olmaz). Geçmişte tek seferlik başarı için could değil was able to.",
+   "ornek": [
+    "Although the exam was hard, she was able to pass it.",
+    "May I come in?"
+   ]
+  },
+  "grammar": [
+   {
+    "q": "Although the exam was difficult, she ______ pass it.",
+    "o": [
+     "may",
+     "can",
+     "could",
+     "was able to",
+     "might"
+    ],
+    "a": 3,
+    "e": "Belirli bir durumda başarılan eylem → was able to."
+   },
+   {
+    "q": "When he was five, he ______ already read and write.",
+    "o": [
+     "must",
+     "could",
+     "may",
+     "can",
+     "should"
+    ],
+    "a": 1,
+    "e": "Geçmişte genel yetenek → could."
+   },
+   {
+    "q": "If you practise every day, you ______ speak English fluently next year.",
+    "o": [
+     "are able",
+     "may to",
+     "can",
+     "could",
+     "will be able to"
+    ],
+    "a": 4,
+    "e": "Gelecekte yetenek → will be able to."
+   },
+   {
+    "q": "\"______ I use your phone, please?\" \"Of course.\"",
+    "o": [
+     "Must",
+     "May",
+     "Should",
+     "Would",
+     "Need"
+    ],
+    "a": 1,
+    "e": "İzin istemek → May."
+   },
+   {
+    "q": "Visitors ______ take photographs inside the museum; it is strictly forbidden.",
+    "o": [
+     "cannot",
+     "can",
+     "could",
+     "may",
+     "are able to"
+    ],
+    "a": 0,
+    "e": "Yasak/izin yok → cannot."
+   },
+   {
+    "q": "My grandfather ______ swim when he was young, but he can't now.",
+    "o": [
+     "will be able to",
+     "could",
+     "can",
+     "has been able to",
+     "may"
+    ],
+    "a": 1,
+    "e": "Geçmişte genel yetenek → could."
+   }
+  ]
+ },
+ "9": {
+  "notes": {
+   "kural": "must: konuşanın gerekli gördüğü zorunluluk. have to: dış kaynaklı zorunluluk (kural, yasa). mustn't: yasak. don't have to / needn't: gerek yok. should / ought to: tavsiye. had better: güçlü uyarı.",
+   "sinyal": "rule, law, it is forbidden, advice, otherwise",
+   "tuzak": "mustn't (yasak) ≠ don't have to (gerek yok). Geçmişteki zorunluluk için had to (must'ın geçmişi yok).",
+   "ornek": [
+    "You mustn't smoke here.",
+    "We don't have to get up early tomorrow."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "You ______ smoke here; it's a hospital.",
+    "o": [
+     "mustn't",
+     "wouldn't",
+     "needn't",
+     "couldn't",
+     "don't have to"
+    ],
+    "a": 0,
+    "e": "Yasak → mustn't."
+   },
+   {
+    "q": "Tomorrow is a holiday, so we ______ get up early.",
+    "o": [
+     "can't",
+     "mustn't",
+     "don't have to",
+     "shouldn't",
+     "had better not"
+    ],
+    "a": 2,
+    "e": "Gerek yok → don't have to."
+   },
+   {
+    "q": "Yesterday I ______ work late because of an urgent project.",
+    "o": [
+     "should",
+     "must",
+     "have to",
+     "had to",
+     "ought"
+    ],
+    "a": 3,
+    "e": "Geçmişteki zorunluluk → had to."
+   },
+   {
+    "q": "You look ill. You ______ see a doctor.",
+    "o": [
+     "mustn't",
+     "needn't",
+     "may",
+     "couldn't",
+     "should"
+    ],
+    "a": 4,
+    "e": "Tavsiye → should."
+   },
+   {
+    "q": "We ______ leave now, or we'll miss the last train.",
+    "o": [
+     "would rather",
+     "might",
+     "had better",
+     "could",
+     "used to"
+    ],
+    "a": 2,
+    "e": "Uyarı (yoksa…) → had better."
+   },
+   {
+    "q": "In many countries, drivers ______ wear seat belts by law.",
+    "o": [
+     "must",
+     "would",
+     "may",
+     "could",
+     "might"
+    ],
+    "a": 0,
+    "e": "Yasal zorunluluk → must (have to da olur)."
+   }
+  ]
+ },
+ "10": {
+  "notes": {
+   "kural": "must: güçlü olumlu çıkarım; can't: güçlü olumsuz çıkarım; may / might / could: olasılık. Geçmiş için modal + have + V3. should have done: yapılması gerekirdi ama yapılmadı. needn't have done: gerek yoktu ama yapıldı.",
+   "sinyal": "I'm sure, probably, perhaps, there is no doubt, it is impossible",
+   "tuzak": "Olumsuz kesin çıkarım can't/couldn't have ile yapılır; mustn't have kullanılmaz.",
+   "ornek": [
+    "The streets are wet. It must have rained.",
+    "You should have told me."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The streets are wet. It ______ during the night.",
+    "o": [
+     "would rain",
+     "should have rained",
+     "must have rained",
+     "can't have rained",
+     "needn't have rained"
+    ],
+    "a": 2,
+    "e": "Kanıta dayalı güçlü çıkarım (geçmiş) → must have V3."
+   },
+   {
+    "q": "She ______ the message; she never checks her phone.",
+    "o": [
+     "would have seen",
+     "should have seen",
+     "must have seen",
+     "can't have seen",
+     "had to see"
+    ],
+    "a": 3,
+    "e": "Olumsuz güçlü çıkarım → can't have V3."
+   },
+   {
+    "q": "You ______ me! I would have helped you.",
+    "o": [
+     "might tell",
+     "must have told",
+     "should have told",
+     "can't have told",
+     "needn't have told"
+    ],
+    "a": 2,
+    "e": "Yapılması gerekirdi ama yapılmadı → should have V3."
+   },
+   {
+    "q": "We ______ so much food; only a few guests came.",
+    "o": [
+     "mustn't have cooked",
+     "can't have cooked",
+     "must have cooked",
+     "should have cooked",
+     "needn't have cooked"
+    ],
+    "a": 4,
+    "e": "Gerek yoktu ama yapıldı → needn't have V3."
+   },
+   {
+    "q": "I'm not sure where Ali is. He ______ at the library.",
+    "o": [
+     "had to be",
+     "should be",
+     "can't be",
+     "must be",
+     "might be"
+    ],
+    "a": 4,
+    "e": "Emin değil → might."
+   },
+   {
+    "q": "That ______ be John at the door; he is abroad this week.",
+    "o": [
+     "may",
+     "must",
+     "would",
+     "can't",
+     "should"
+    ],
+    "a": 3,
+    "e": "İmkânsız → can't."
+   }
+  ]
+ },
+ "11": {
+  "notes": {
+   "kural": "Edilgen yapı: be + V3. Eylemi yapan önemli değilse ya da bilinmiyorsa kullanılır. Zaman 'be' fiilinde gösterilir: is made, was made, has been made, is being made, will be made.",
+   "sinyal": "by + yapan; nesne cümlenin başında",
+   "tuzak": "Nesne almayan fiiller edilgen olmaz: occur, happen, arise, die, exist, appear, take place.",
+   "ornek": [
+    "Paper is made from wood.",
+    "The bridge will be built next year."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "Paper ______ from wood.",
+    "o": [
+     "is making",
+     "makes",
+     "made",
+     "has made",
+     "is made"
+    ],
+    "a": 4,
+    "e": "Genel doğru, edilgen → is made."
+   },
+   {
+    "q": "The new bridge ______ next year.",
+    "o": [
+     "will build",
+     "is building",
+     "has built",
+     "builds",
+     "will be built"
+    ],
+    "a": 4,
+    "e": "Gelecek, edilgen → will be built."
+   },
+   {
+    "q": "This house ______ in 1890.",
+    "o": [
+     "has built",
+     "was built",
+     "built",
+     "is built",
+     "was building"
+    ],
+    "a": 1,
+    "e": "Geçmiş, edilgen → was built."
+   },
+   {
+    "q": "The problem ______ at the moment by a team of experts.",
+    "o": [
+     "was examined",
+     "is examined",
+     "examines",
+     "is being examined",
+     "has examined"
+    ],
+    "a": 3,
+    "e": "at the moment + edilgen → is being V3."
+   },
+   {
+    "q": "Many earthquakes ______ in this region every year.",
+    "o": [
+     "are occurred",
+     "were occurred",
+     "occur",
+     "are occurring by",
+     "have been occurred"
+    ],
+    "a": 2,
+    "e": "occur nesne almaz, edilgen olmaz."
+   },
+   {
+    "q": "More than 100 people ______ by the company since January.",
+    "o": [
+     "employed",
+     "have been employed",
+     "have employed",
+     "are employing",
+     "were employing"
+    ],
+    "a": 1,
+    "e": "since + edilgen → have been V3."
+   }
+  ]
+ },
+ "12": {
+  "notes": {
+   "kural": "Kipli edilgen: modal + be + V3 (must be done), modal + have been + V3 (should have been done). Ettirgen: have / get + nesne + V3 = bir işi başkasına yaptırmak; have sb do sth / get sb to do sth = birine bir şey yaptırmak.",
+   "sinyal": "have sth done, get sth done, must be, should have been",
+   "tuzak": "have + nesne + V3 (yaptırmak) ile have + V3 (Present Perfect) karışmasın.",
+   "ornek": [
+    "I had my car repaired.",
+    "The documents must be signed today."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The documents must ______ before Friday.",
+    "o": [
+     "have signed",
+     "sign",
+     "be signed",
+     "signing",
+     "being signed"
+    ],
+    "a": 2,
+    "e": "Modal + be + V3."
+   },
+   {
+    "q": "I had my car ______ yesterday.",
+    "o": [
+     "repaired",
+     "to repair",
+     "repair",
+     "repairing",
+     "be repaired"
+    ],
+    "a": 0,
+    "e": "have + nesne + V3 (yaptırmak)."
+   },
+   {
+    "q": "She got her brother ______ her with the move.",
+    "o": [
+     "helped",
+     "be helped",
+     "helping",
+     "help",
+     "to help"
+    ],
+    "a": 4,
+    "e": "get sb to do sth."
+   },
+   {
+    "q": "The bridge ______ years ago; now it is too late.",
+    "o": [
+     "should have been repaired",
+     "should repair",
+     "would repair",
+     "can be repaired",
+     "must repair"
+    ],
+    "a": 0,
+    "e": "Geçmişte yapılmalıydı (edilgen) → should have been V3."
+   },
+   {
+    "q": "These medicines ______ out of the reach of children.",
+    "o": [
+     "are keeping",
+     "should be kept",
+     "keep",
+     "should have kept",
+     "should keep"
+    ],
+    "a": 1,
+    "e": "Modal + be + V3."
+   },
+   {
+    "q": "We are going to have our house ______ next month.",
+    "o": [
+     "painting",
+     "to paint",
+     "paint",
+     "painted",
+     "be painted"
+    ],
+    "a": 3,
+    "e": "have + nesne + V3."
+   }
+  ]
+ },
+ "13": {
+  "notes": {
+   "kural": "-ing alan fiiller: enjoy, avoid, mind, finish, consider, suggest, deny, risk, keep, give up. to + V1 alan fiiller: want, decide, plan, hope, agree, refuse, promise, manage, afford, fail. Edattan sonra her zaman -ing gelir.",
+   "sinyal": "after/before/without/by/interested in + V-ing",
+   "tuzak": "look forward to, object to, be used to, be accustomed to: buradaki to edattır, -ing alır.",
+   "ornek": [
+    "He avoided answering the question.",
+    "They decided to postpone the meeting."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "He avoided ______ the question.",
+    "o": [
+     "to answer",
+     "to answering",
+     "answer",
+     "answering",
+     "answered"
+    ],
+    "a": 3,
+    "e": "avoid + V-ing."
+   },
+   {
+    "q": "They decided ______ the meeting.",
+    "o": [
+     "to postpone",
+     "postponing",
+     "postponed",
+     "postpone",
+     "to postponing"
+    ],
+    "a": 0,
+    "e": "decide + to V1."
+   },
+   {
+    "q": "I'm looking forward to ______ you.",
+    "o": [
+     "seen",
+     "seeing",
+     "be seen",
+     "to see",
+     "see"
+    ],
+    "a": 1,
+    "e": "look forward to + V-ing."
+   },
+   {
+    "q": "She is interested in ______ abroad.",
+    "o": [
+     "to studying",
+     "studied",
+     "studying",
+     "study",
+     "to study"
+    ],
+    "a": 2,
+    "e": "Edat (in) + V-ing."
+   },
+   {
+    "q": "We can't afford ______ a new car this year.",
+    "o": [
+     "bought",
+     "buying",
+     "to buying",
+     "to buy",
+     "buy"
+    ],
+    "a": 3,
+    "e": "afford + to V1."
+   },
+   {
+    "q": "Would you mind ______ the window?",
+    "o": [
+     "closed",
+     "to close",
+     "closing",
+     "close",
+     "to closing"
+    ],
+    "a": 2,
+    "e": "mind + V-ing."
+   }
+  ]
+ },
+ "15": {
+  "notes": {
+   "kural": "stop, remember, forget, try, regret, go on + -ing ya da to + V1 alınca anlam değişir. remember doing: yaptığını hatırlamak; remember to do: yapmayı unutmamak. stop doing: bırakmak; stop to do: bir şey yapmak için durmak. try doing: deneme amaçlı yapmak; try to do: çabalamak. regret to tell: üzülerek bildirmek.",
+   "sinyal": "geçmişe dönük anlam → -ing; ileriye dönük anlam / amaç → to V1",
+   "tuzak": "Şıklarda iki biçim de varsa cümlenin zaman yönüne bak: önce olmuş mu, sonra mı olacak?",
+   "ornek": [
+    "I remember watching this film as a child.",
+    "Remember to lock the door."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "I remember ______ this film when I was a child.",
+    "o": [
+     "watched",
+     "watching",
+     "to watch",
+     "to watching",
+     "watch"
+    ],
+    "a": 1,
+    "e": "Geçmişte yaptığını hatırlamak → remember + V-ing."
+   },
+   {
+    "q": "Please remember ______ the door when you leave.",
+    "o": [
+     "to locking",
+     "to lock",
+     "locked",
+     "locking",
+     "lock"
+    ],
+    "a": 1,
+    "e": "Yapmayı unutmamak → remember + to V1."
+   },
+   {
+    "q": "He stopped ______ because it was bad for his health.",
+    "o": [
+     "smoking",
+     "to smoking",
+     "to smoke",
+     "smoked",
+     "smoke"
+    ],
+    "a": 0,
+    "e": "Bırakmak → stop + V-ing."
+   },
+   {
+    "q": "On the way home, we stopped ______ some bread.",
+    "o": [
+     "buy",
+     "bought",
+     "to buying",
+     "to buy",
+     "buying"
+    ],
+    "a": 3,
+    "e": "Bir şey yapmak için durmak → stop + to V1."
+   },
+   {
+    "q": "I regret ______ you that your application has been rejected.",
+    "o": [
+     "told",
+     "to tell",
+     "tell",
+     "to telling",
+     "telling"
+    ],
+    "a": 1,
+    "e": "Üzülerek bildirmek → regret + to V1."
+   },
+   {
+    "q": "If the laptop doesn't start, try ______ it to the charger.",
+    "o": [
+     "to connect",
+     "connecting",
+     "being connected",
+     "connected",
+     "connect"
+    ],
+    "a": 1,
+    "e": "Deneme amaçlı yapmak → try + V-ing."
+   }
+  ]
+ },
+ "16": {
+  "notes": {
+   "kural": "who: insan; which: nesne, hayvan; that: ikisi de (sadece tanımlayıcı cümlede); whose: sahiplik; where: yer; when: zaman. Nesne konumundaki who/which/that tanımlayıcı cümlede düşebilir.",
+   "sinyal": "isimden hemen sonra gelen boşluk",
+   "tuzak": "where'den sonra eksiksiz cümle gelir; fiilin nesnesi eksikse which gerekir (the city which I visited / the city where I was born).",
+   "ornek": [
+    "The man who called you is my uncle.",
+    "This is the house where I was born."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The scientist ______ discovered penicillin was Alexander Fleming.",
+    "o": [
+     "who",
+     "which",
+     "when",
+     "whose",
+     "where"
+    ],
+    "a": 0,
+    "e": "İnsan, özne konumunda → who."
+   },
+   {
+    "q": "This is the house ______ I was born.",
+    "o": [
+     "where",
+     "which",
+     "who",
+     "whose",
+     "when"
+    ],
+    "a": 0,
+    "e": "Yer + eksiksiz cümle → where."
+   },
+   {
+    "q": "I met a woman ______ son plays for the national team.",
+    "o": [
+     "who",
+     "whom",
+     "which",
+     "that",
+     "whose"
+    ],
+    "a": 4,
+    "e": "Sahiplik (onun oğlu) → whose."
+   },
+   {
+    "q": "The book ______ you lent me was very interesting.",
+    "o": [
+     "where",
+     "whose",
+     "what",
+     "who",
+     "which"
+    ],
+    "a": 4,
+    "e": "Nesne → which."
+   },
+   {
+    "q": "Do you remember the day ______ we first met?",
+    "o": [
+     "whose",
+     "where",
+     "who",
+     "when",
+     "which"
+    ],
+    "a": 3,
+    "e": "Zaman → when."
+   },
+   {
+    "q": "Istanbul is a city ______ millions of tourists visit every year.",
+    "o": [
+     "whose",
+     "when",
+     "which",
+     "where",
+     "who"
+    ],
+    "a": 2,
+    "e": "visit fiilinin nesnesi eksik → which."
+   }
+  ]
+ },
+ "17": {
+  "notes": {
+   "kural": "Tanımlayıcı olmayan (virgüllü) sıfat cümleciğinde that kullanılmaz. Edat + which/whom: in which, to whom. Kısaltma: etken anlam → V-ing (the man standing there), edilgen anlam → V3 (cars made in Japan). which bütün cümleyi de niteleyebilir.",
+   "sinyal": "virgül + boşluk; edat + boşluk",
+   "tuzak": "Virgülden sonra gelen boşlukta 'that' şıkkını ele.",
+   "ornek": [
+    "My brother, who lives in Germany, is an engineer.",
+    "He passed, which surprised everyone."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "My brother, ______ lives in Germany, is an engineer.",
+    "o": [
+     "whose",
+     "who",
+     "where",
+     "that",
+     "which"
+    ],
+    "a": 1,
+    "e": "Virgüllü cümlecik, insan → who (that olmaz)."
+   },
+   {
+    "q": "The house ______ we live is very old.",
+    "o": [
+     "whose",
+     "who",
+     "at that",
+     "which",
+     "in which"
+    ],
+    "a": 4,
+    "e": "live in → in which."
+   },
+   {
+    "q": "The man ______ next to the window is my teacher.",
+    "o": [
+     "to sit",
+     "sat",
+     "is sitting",
+     "sits",
+     "sitting"
+    ],
+    "a": 4,
+    "e": "Etken kısaltma → V-ing."
+   },
+   {
+    "q": "Most of the cars ______ in this factory are exported.",
+    "o": [
+     "producing",
+     "are produced",
+     "which producing",
+     "produce",
+     "produced"
+    ],
+    "a": 4,
+    "e": "Edilgen kısaltma → V3."
+   },
+   {
+    "q": "He passed all his exams, ______ surprised everyone.",
+    "o": [
+     "what",
+     "it",
+     "which",
+     "who",
+     "that"
+    ],
+    "a": 2,
+    "e": "Bütün cümleyi niteleyen → which."
+   },
+   {
+    "q": "The person to ______ I spoke was very helpful.",
+    "o": [
+     "who",
+     "whose",
+     "whom",
+     "that",
+     "which"
+    ],
+    "a": 2,
+    "e": "Edat + insan → whom."
+   }
+  ]
+ },
+ "18": {
+  "notes": {
+   "kural": "İsim cümlecikleri cümlede özne ya da nesne olur: that, whether/if, wh- kelimeleri (what, why, how, where…). İsim cümleciğinde soru düzeni yoktur: I don't know where he lives.",
+   "sinyal": "know, wonder, believe, tell me, depend on + boşluk",
+   "tuzak": "whether 'or not' ile ve edattan sonra kullanılabilir; if kullanılamaz. Cümle başında özne olan cümlecik whether alır.",
+   "ornek": [
+    "I don't know where she lives.",
+    "Whether he will come is uncertain."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "I don't know where ______.",
+    "o": [
+     "she does live",
+     "does she live",
+     "lives she",
+     "did she live",
+     "she lives"
+    ],
+    "a": 4,
+    "e": "İsim cümleciğinde düz cümle düzeni."
+   },
+   {
+    "q": "______ he will come to the party is still uncertain.",
+    "o": [
+     "Who",
+     "What",
+     "Which",
+     "Where",
+     "Whether"
+    ],
+    "a": 4,
+    "e": "Özne konumunda evet/hayır belirsizliği → whether."
+   },
+   {
+    "q": "Scientists believe ______ the climate is changing faster than expected.",
+    "o": [
+     "which",
+     "what",
+     "that",
+     "whether",
+     "who"
+    ],
+    "a": 2,
+    "e": "Tam bir bilgiyi nesne yapan → that."
+   },
+   {
+    "q": "Can you tell me ______ the museum opens?",
+    "o": [
+     "when does",
+     "that",
+     "does when",
+     "what time",
+     "what time does"
+    ],
+    "a": 3,
+    "e": "Soru düzeni olmadan → what time the museum opens."
+   },
+   {
+    "q": "It depends on ______ we have enough money or not.",
+    "o": [
+     "if",
+     "that",
+     "whether",
+     "what",
+     "which"
+    ],
+    "a": 2,
+    "e": "Edattan sonra ve 'or not' ile → whether."
+   },
+   {
+    "q": "______ she said at the meeting surprised everyone.",
+    "o": [
+     "Whom",
+     "That",
+     "Where",
+     "What",
+     "Which"
+    ],
+    "a": 3,
+    "e": "Söylediği şey → What."
+   }
+  ]
+ },
+ "19": {
+  "notes": {
+   "kural": "Type 0: If + Present, Present (genel doğru). Type 1: If + Present, will + V1 (gerçek olasılık). Type 2: If + Past, would + V1 (şimdiki ya da gelecekteki hayali durum); be fiili genelde were olur.",
+   "sinyal": "if, unless, provided that, as long as",
+   "tuzak": "If cümlesinde will kullanılmaz. unless = if … not.",
+   "ornek": [
+    "If it rains, we will stay at home.",
+    "If I were rich, I would travel the world."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "If you ______ hard, you will pass the exam.",
+    "o": [
+     "would study",
+     "had studied",
+     "studied",
+     "study",
+     "will study"
+    ],
+    "a": 3,
+    "e": "Type 1 → If + Present."
+   },
+   {
+    "q": "If I ______ rich, I would travel around the world.",
+    "o": [
+     "was being",
+     "will be",
+     "am",
+     "had been",
+     "were"
+    ],
+    "a": 4,
+    "e": "Type 2 → were."
+   },
+   {
+    "q": "If it rains tomorrow, we ______ the picnic.",
+    "o": [
+     "would have cancelled",
+     "cancelled",
+     "will cancel",
+     "had cancelled",
+     "would cancel"
+    ],
+    "a": 2,
+    "e": "Type 1 → will + V1."
+   },
+   {
+    "q": "What would you do if you ______ a lot of money?",
+    "o": [
+     "find",
+     "had found",
+     "will find",
+     "found",
+     "would find"
+    ],
+    "a": 3,
+    "e": "Type 2 → If + Past."
+   },
+   {
+    "q": "______ you leave now, you will miss the bus.",
+    "o": [
+     "If",
+     "As long as",
+     "In case",
+     "Unless",
+     "Provided that"
+    ],
+    "a": 3,
+    "e": "Şimdi çıkmazsan → Unless."
+   },
+   {
+    "q": "If people ______ more exercise, they would be healthier.",
+    "o": [
+     "do",
+     "are doing",
+     "had done",
+     "did",
+     "will do"
+    ],
+    "a": 3,
+    "e": "Type 2 → Past."
+   }
+  ]
+ },
+ "20": {
+  "notes": {
+   "kural": "Type 3: If + had V3, would have V3 (geçmişte gerçekleşmemiş durum). Karışık: If + had V3, would + V1 (geçmişteki koşul, şimdiki sonuç). provided / providing (that), as long as, on condition that: -mesi şartıyla. otherwise: aksi halde. Devrik: Had I known … = If I had known …",
+   "sinyal": "yesterday, last year (Type 3); now, today (karışık sonucun ipucu)",
+   "tuzak": "Sonuç cümlesinde now/today varsa karışık yapı (would + V1) gelir.",
+   "ornek": [
+    "If she had studied, she would have passed.",
+    "Had I known, I would have helped."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "If she had studied harder, she ______ the exam.",
+    "o": [
+     "would pass",
+     "would have passed",
+     "will pass",
+     "had passed",
+     "passed"
+    ],
+    "a": 1,
+    "e": "Type 3 → would have V3."
+   },
+   {
+    "q": "If I hadn't missed the bus, I ______ late now.",
+    "o": [
+     "wouldn't be",
+     "wasn't",
+     "wouldn't have been",
+     "won't be",
+     "hadn't been"
+    ],
+    "a": 0,
+    "e": "Geçmiş koşul, şimdiki sonuç → wouldn't be."
+   },
+   {
+    "q": "______ I known about the problem, I would have helped you.",
+    "o": [
+     "Were",
+     "If",
+     "Did",
+     "Had",
+     "Should"
+    ],
+    "a": 3,
+    "e": "Devrik Type 3 → Had I known."
+   },
+   {
+    "q": "You can borrow my car ______ you drive carefully.",
+    "o": [
+     "provided that",
+     "even though",
+     "unless",
+     "in case",
+     "otherwise"
+    ],
+    "a": 0,
+    "e": "Şartıyla → provided that."
+   },
+   {
+    "q": "Hurry up, ______ we'll be late.",
+    "o": [
+     "if",
+     "as long as",
+     "otherwise",
+     "provided",
+     "unless"
+    ],
+    "a": 2,
+    "e": "Aksi halde → otherwise."
+   },
+   {
+    "q": "If the government had acted earlier, the crisis ______.",
+    "o": [
+     "will have been prevented",
+     "can be prevented",
+     "could be preventing",
+     "could have been prevented",
+     "could prevent"
+    ],
+    "a": 3,
+    "e": "Type 3, edilgen → could have been V3."
+   }
+  ]
+ },
+ "22": {
+  "notes": {
+   "kural": "wish + Past Simple: şimdiki durumdan yakınma (I wish I were taller). wish + Past Perfect: geçmişten pişmanlık. wish + would: başkasının davranışından şikâyet. as if / as though: -mış gibi; gerçek dışı durumda Past gelir.",
+   "sinyal": "wish, if only, as if, as though",
+   "tuzak": "Kişi kendi davranışı için 'I wish I would' kullanmaz; I wish I could kullanılır.",
+   "ornek": [
+    "I wish I had more free time.",
+    "If only I had taken his advice!"
+   ]
+  },
+  "grammar": [
+   {
+    "q": "I wish I ______ more free time; I'm always busy.",
+    "o": [
+     "had",
+     "have",
+     "would have had",
+     "will have",
+     "have had"
+    ],
+    "a": 0,
+    "e": "Şimdiki durum → wish + Past."
+   },
+   {
+    "q": "She wishes she ______ to the party last night.",
+    "o": [
+     "had gone",
+     "went",
+     "would go",
+     "goes",
+     "has gone"
+    ],
+    "a": 0,
+    "e": "Geçmişten pişmanlık → wish + Past Perfect."
+   },
+   {
+    "q": "I wish my neighbours ______ so much noise at night.",
+    "o": [
+     "wouldn't make",
+     "didn't made",
+     "won't make",
+     "don't make",
+     "hadn't make"
+    ],
+    "a": 0,
+    "e": "Başkasının davranışından şikâyet → wish + would."
+   },
+   {
+    "q": "He talks ______ he knew everything.",
+    "o": [
+     "as if",
+     "unless",
+     "even if",
+     "so that",
+     "in case"
+    ],
+    "a": 0,
+    "e": "-mış gibi → as if."
+   },
+   {
+    "q": "If only I ______ his advice before buying the car!",
+    "o": [
+     "had taken",
+     "have taken",
+     "take",
+     "took",
+     "would take"
+    ],
+    "a": 0,
+    "e": "Geçmiş pişmanlık → had V3."
+   },
+   {
+    "q": "I wish I ______ speak French; it would be useful in my job.",
+    "o": [
+     "can",
+     "would",
+     "must",
+     "will",
+     "could"
+    ],
+    "a": 4,
+    "e": "Yetenek dileği → could."
+   }
+  ]
+ },
+ "23": {
+  "notes": {
+   "kural": "although / though / even though + cümle; despite / in spite of + isim ya da V-ing; however / nevertheless / nonetheless iki cümle arasında, noktadan ya da noktalı virgülden sonra; whereas / while: karşılaştırmalı zıtlık.",
+   "sinyal": "but, yet, still; beklenenin tersi bir sonuç",
+   "tuzak": "'despite of' yanlıştır. despite + the fact that + cümle.",
+   "ornek": [
+    "Despite the traffic, we arrived on time.",
+    "Although he is rich, he lives simply."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "______ the heavy traffic, we arrived on time.",
+    "o": [
+     "Whereas",
+     "Although",
+     "Even though",
+     "Despite",
+     "However"
+    ],
+    "a": 3,
+    "e": "Arkasından isim → Despite."
+   },
+   {
+    "q": "______ he is very rich, he lives in a small flat.",
+    "o": [
+     "Because of",
+     "Although",
+     "In spite of",
+     "However",
+     "Despite"
+    ],
+    "a": 1,
+    "e": "Arkasından cümle → Although."
+   },
+   {
+    "q": "The plan was good; ______, it failed because of a lack of funds.",
+    "o": [
+     "whereas",
+     "although",
+     "despite",
+     "however",
+     "even if"
+    ],
+    "a": 3,
+    "e": "Noktalı virgülden sonra zıtlık → however."
+   },
+   {
+    "q": "Some people love cities, ______ others prefer the countryside.",
+    "o": [
+     "because",
+     "whereas",
+     "so",
+     "however",
+     "despite"
+    ],
+    "a": 1,
+    "e": "Karşılaştırmalı zıtlık → whereas."
+   },
+   {
+    "q": "In spite of ______ ill, she went to work.",
+    "o": [
+     "be",
+     "was",
+     "to be",
+     "she was",
+     "being"
+    ],
+    "a": 4,
+    "e": "in spite of + V-ing."
+   },
+   {
+    "q": "The test was hard. ______, most students passed it.",
+    "o": [
+     "Because",
+     "Although",
+     "Nevertheless",
+     "Therefore",
+     "Moreover"
+    ],
+    "a": 2,
+    "e": "Cümle başında zıtlık → Nevertheless."
+   }
+  ]
+ },
+ "24": {
+  "notes": {
+   "kural": "because / since / as + cümle; because of / due to / owing to + isim. therefore / thus / hence / consequently / as a result: sonuç bildirir. so + sıfat/zarf + that; such (a/an) + sıfat + isim + that: o kadar … ki.",
+   "sinyal": "neden → because, due to; sonuç → therefore, so",
+   "tuzak": "so ve such ayrımı: so tired that / such a tiring day that.",
+   "ornek": [
+    "The flight was cancelled due to the storm.",
+    "She was so tired that she fell asleep."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The flight was cancelled ______ the storm.",
+    "o": [
+     "so that",
+     "because",
+     "therefore",
+     "although",
+     "due to"
+    ],
+    "a": 4,
+    "e": "Arkasından isim → due to."
+   },
+   {
+    "q": "She was ______ tired that she fell asleep immediately.",
+    "o": [
+     "very",
+     "too",
+     "enough",
+     "such",
+     "so"
+    ],
+    "a": 4,
+    "e": "so + sıfat + that."
+   },
+   {
+    "q": "It was ______ a boring film that we left early.",
+    "o": [
+     "very",
+     "too",
+     "such",
+     "as",
+     "so"
+    ],
+    "a": 2,
+    "e": "such a + sıfat + isim + that."
+   },
+   {
+    "q": "Prices rose sharply; ______, sales decreased.",
+    "o": [
+     "consequently",
+     "however",
+     "despite",
+     "although",
+     "whereas"
+    ],
+    "a": 0,
+    "e": "Sonuç → consequently."
+   },
+   {
+    "q": "______ he had no money, he couldn't buy the ticket.",
+    "o": [
+     "Therefore",
+     "Because of",
+     "Since",
+     "Owing to",
+     "Due to"
+    ],
+    "a": 2,
+    "e": "Arkasından cümle, neden → Since."
+   },
+   {
+    "q": "The roads were icy. ______, many accidents occurred.",
+    "o": [
+     "Thus",
+     "Unless",
+     "Despite",
+     "Although",
+     "While"
+    ],
+    "a": 0,
+    "e": "Sonuç → Thus."
+   }
+  ]
+ },
+ "25": {
+  "notes": {
+   "kural": "Amaç: so that + cümle (çoğunlukla can/could/will/would ile), in order to / so as to + V1. Koşul: as long as, provided that, in case (-ihtimaline karşı), unless. Zaman: once (-ir -mez, bir kez), as soon as.",
+   "sinyal": "amaç → so that, in order to; önlem → in case",
+   "tuzak": "in case ≠ if: in case bir önlem bildirir. Olumsuz amaç: in order not to / so as not to.",
+   "ornek": [
+    "She saved money so that she could buy a house.",
+    "Take an umbrella in case it rains."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "She saved money ______ she could buy a house.",
+    "o": [
+     "in case",
+     "although",
+     "so that",
+     "unless",
+     "because of"
+    ],
+    "a": 2,
+    "e": "Amaç + cümle (could) → so that."
+   },
+   {
+    "q": "Take an umbrella ______ it rains.",
+    "o": [
+     "whereas",
+     "so that",
+     "in case",
+     "as long as",
+     "unless"
+    ],
+    "a": 2,
+    "e": "Önlem → in case."
+   },
+   {
+    "q": "He left early ______ miss the train.",
+    "o": [
+     "in order not to",
+     "in case",
+     "unless",
+     "for not",
+     "so that not"
+    ],
+    "a": 0,
+    "e": "Olumsuz amaç → in order not to."
+   },
+   {
+    "q": "You can stay here ______ you keep quiet.",
+    "o": [
+     "as long as",
+     "although",
+     "in case",
+     "so that",
+     "otherwise"
+    ],
+    "a": 0,
+    "e": "Şartıyla → as long as."
+   },
+   {
+    "q": "______ you understand the basic rules, the game is easy.",
+    "o": [
+     "Unless",
+     "Whereas",
+     "Once",
+     "Although",
+     "Despite"
+    ],
+    "a": 2,
+    "e": "Bir kez … ince → Once."
+   },
+   {
+    "q": "We went to the station early ______ get good seats.",
+    "o": [
+     "so as to",
+     "because",
+     "in case",
+     "so that",
+     "for"
+    ],
+    "a": 0,
+    "e": "Amaç + V1 → so as to."
+   }
+  ]
+ },
+ "26": {
+  "notes": {
+   "kural": "moreover / furthermore / in addition / besides: ayrıca (cümle başında). in addition to / besides / as well as + isim ya da V-ing. not only … but also; both … and; either … or; neither … nor.",
+   "sinyal": "ek bilgi, aynı yönde ikinci bir fikir",
+   "tuzak": "neither … nor zaten olumsuzdur, ikinci bir not gelmez. Not only cümle başındaysa devrik yapı gelir.",
+   "ornek": [
+    "The hotel was cheap. Moreover, it was near the beach.",
+    "Neither my brother nor my sister likes coffee."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The hotel was cheap. ______, it was close to the beach.",
+    "o": [
+     "However",
+     "Moreover",
+     "Instead",
+     "Otherwise",
+     "Although"
+    ],
+    "a": 1,
+    "e": "Aynı yönde ek bilgi → Moreover."
+   },
+   {
+    "q": "______ English, she speaks French and German.",
+    "o": [
+     "Furthermore",
+     "In addition to",
+     "Although",
+     "Unless",
+     "Moreover"
+    ],
+    "a": 1,
+    "e": "Arkasından isim → In addition to."
+   },
+   {
+    "q": "He is not only clever ______ hard-working.",
+    "o": [
+     "yet also",
+     "and",
+     "but also",
+     "or",
+     "nor"
+    ],
+    "a": 2,
+    "e": "not only … but also."
+   },
+   {
+    "q": "______ my brother nor my sister likes coffee.",
+    "o": [
+     "Either",
+     "Not only",
+     "Neither",
+     "Whether",
+     "Both"
+    ],
+    "a": 2,
+    "e": "… nor → Neither."
+   },
+   {
+    "q": "You can ______ stay at home or come with us.",
+    "o": [
+     "whether",
+     "not only",
+     "neither",
+     "both",
+     "either"
+    ],
+    "a": 4,
+    "e": "… or → either."
+   },
+   {
+    "q": "Not only ______ the exam, but she also got the highest score.",
+    "o": [
+     "passed she",
+     "she did pass",
+     "she has passed",
+     "she passed",
+     "did she pass"
+    ],
+    "a": 4,
+    "e": "Cümle başında Not only → devrik yapı."
+   }
+  ]
+ },
+ "27": {
+  "notes": {
+   "kural": "Kısa sıfat: -er / -est (cheaper, the cheapest). Uzun sıfat: more / most (more expensive). as … as: eşitlik; not as/so … as. the + comparative …, the + comparative: ne kadar …, o kadar …",
+   "sinyal": "than, as … as, the most, of all, in the world",
+   "tuzak": "Düzensizler: good-better-best, bad-worse-worst, far-further. much / far / a lot karşılaştırmayı güçlendirir; very güçlendirmez.",
+   "ornek": [
+    "The more you practise, the better you become.",
+    "It is much faster than the old model."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "This book is ______ than the one I read last week.",
+    "o": [
+     "interesting",
+     "more interesting",
+     "most interesting",
+     "as interesting",
+     "the more interesting"
+    ],
+    "a": 1,
+    "e": "than → more + uzun sıfat."
+   },
+   {
+    "q": "The more you practise, ______ you become.",
+    "o": [
+     "more better",
+     "better",
+     "the best",
+     "the better",
+     "best"
+    ],
+    "a": 3,
+    "e": "the + comparative, the + comparative."
+   },
+   {
+    "q": "Ankara is not as ______ as Istanbul.",
+    "o": [
+     "the crowded",
+     "more crowded",
+     "crowded",
+     "most crowded",
+     "crowdeder"
+    ],
+    "a": 2,
+    "e": "as + yalın sıfat + as."
+   },
+   {
+    "q": "It was the ______ day of my life.",
+    "o": [
+     "bad",
+     "worst",
+     "more bad",
+     "worse",
+     "baddest"
+    ],
+    "a": 1,
+    "e": "the + en üstünlük; bad → worst."
+   },
+   {
+    "q": "The new model is ______ faster than the old one.",
+    "o": [
+     "so",
+     "most",
+     "much",
+     "very",
+     "more"
+    ],
+    "a": 2,
+    "e": "Karşılaştırmayı güçlendiren → much."
+   },
+   {
+    "q": "Mount Everest is ______ mountain in the world.",
+    "o": [
+     "the higher",
+     "higher",
+     "highest",
+     "the highest",
+     "high"
+    ],
+    "a": 3,
+    "e": "in the world → the + -est."
+   }
+  ]
+ },
+ "29": {
+  "notes": {
+   "kural": "Sayılabilen: many, a few, few, several, a number of. Sayılamayan: much, a little, little, a great deal of, an amount of. a few / a little: biraz (olumlu); few / little: çok az (olumsuz). each / every + tekil isim.",
+   "sinyal": "isim sayılabilir mi; cümlenin tonu olumlu mu olumsuz mu",
+   "tuzak": "The number of + tekil fiil; a number of + çoğul fiil.",
+   "ornek": [
+    "Only a few students came.",
+    "The number of tourists has increased."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "There isn't ______ milk left in the fridge.",
+    "o": [
+     "many",
+     "several",
+     "a few",
+     "few",
+     "much"
+    ],
+    "a": 4,
+    "e": "Sayılamayan, olumsuz → much."
+   },
+   {
+    "q": "Only ______ students passed the exam, so the teacher was disappointed.",
+    "o": [
+     "little",
+     "a little",
+     "few",
+     "a great deal of",
+     "much"
+    ],
+    "a": 2,
+    "e": "Sayılabilen, olumsuz ton → few."
+   },
+   {
+    "q": "I have ______ time, so I can help you.",
+    "o": [
+     "many",
+     "several",
+     "a few",
+     "a little",
+     "few"
+    ],
+    "a": 3,
+    "e": "Sayılamayan, olumlu ton → a little."
+   },
+   {
+    "q": "______ student in the class has a laptop.",
+    "o": [
+     "Every",
+     "Many",
+     "All",
+     "Both",
+     "Most"
+    ],
+    "a": 0,
+    "e": "Tekil isim + tekil fiil → Every."
+   },
+   {
+    "q": "A number of problems ______ discussed at the meeting.",
+    "o": [
+     "was",
+     "were",
+     "has",
+     "is",
+     "has been"
+    ],
+    "a": 1,
+    "e": "A number of + çoğul fiil."
+   },
+   {
+    "q": "The number of tourists ______ increased this year.",
+    "o": [
+     "were",
+     "have been",
+     "are",
+     "has",
+     "have"
+    ],
+    "a": 3,
+    "e": "The number of + tekil fiil."
+   }
+  ]
+ },
+ "30": {
+  "notes": {
+   "kural": "Sık sıfat + edat: interested in, responsible for, aware of, capable of, similar to, different from, dependent on, famous for. Fiil + edat: depend on, consist of, result in, result from, rely on, succeed in, belong to, contribute to.",
+   "sinyal": "boşluktan önceki fiil ya da sıfat",
+   "tuzak": "result in (sonuçlanmak) ≠ result from (kaynaklanmak).",
+   "ornek": [
+    "Water consists of hydrogen and oxygen.",
+    "Smoking can result in disease."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "The success of the project depends ______ teamwork.",
+    "o": [
+     "of",
+     "from",
+     "at",
+     "on",
+     "in"
+    ],
+    "a": 3,
+    "e": "depend on."
+   },
+   {
+    "q": "Smoking can result ______ serious health problems.",
+    "o": [
+     "with",
+     "from",
+     "of",
+     "in",
+     "to"
+    ],
+    "a": 3,
+    "e": "Sonuçlanmak → result in."
+   },
+   {
+    "q": "Water consists ______ hydrogen and oxygen.",
+    "o": [
+     "with",
+     "from",
+     "by",
+     "in",
+     "of"
+    ],
+    "a": 4,
+    "e": "consist of."
+   },
+   {
+    "q": "She is responsible ______ the marketing department.",
+    "o": [
+     "with",
+     "for",
+     "of",
+     "to",
+     "at"
+    ],
+    "a": 1,
+    "e": "responsible for."
+   },
+   {
+    "q": "Many diseases result ______ poor nutrition.",
+    "o": [
+     "from",
+     "on",
+     "in",
+     "to",
+     "of"
+    ],
+    "a": 0,
+    "e": "Kaynaklanmak → result from."
+   },
+   {
+    "q": "Turkey is famous ______ its delicious food.",
+    "o": [
+     "with",
+     "of",
+     "about",
+     "for",
+     "at"
+    ],
+    "a": 3,
+    "e": "famous for."
+   }
+  ]
+ },
+ "31": {
+  "notes": {
+   "kural": "Fiil + edat/zarf birleşip yeni bir anlam kazanır. YDS'de sık çıkanlar: carry out, bring about, account for, give up, put off, look into, rule out, come up with, deal with, turn down.",
+   "sinyal": "boşluktan sonraki nesne ve cümlenin anlamı",
+   "tuzak": "Ayrılabilen phrasal verb'lerde nesne zamirse araya girer: turn it down (turn down it değil).",
+   "ornek": [
+    "Scientists are carrying out experiments.",
+    "The meeting was put off until Monday."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "Scientists are ______ experiments to test the new vaccine.",
+    "o": [
+     "carrying out",
+     "turning down",
+     "putting off",
+     "looking up",
+     "giving up"
+    ],
+    "a": 0,
+    "e": "Deney yürütmek → carry out."
+   },
+   {
+    "q": "The meeting has been ______ until next week because the manager is ill.",
+    "o": [
+     "put off",
+     "turned out",
+     "carried out",
+     "set up",
+     "brought about"
+    ],
+    "a": 0,
+    "e": "Ertelemek → put off."
+   },
+   {
+    "q": "The police are ______ the cause of the accident.",
+    "o": [
+     "looking after",
+     "giving in",
+     "taking after",
+     "putting up with",
+     "looking into"
+    ],
+    "a": 4,
+    "e": "İncelemek → look into."
+   },
+   {
+    "q": "She ______ the job offer because the salary was too low.",
+    "o": [
+     "turned down",
+     "gave off",
+     "turned up",
+     "took over",
+     "brought up"
+    ],
+    "a": 0,
+    "e": "Reddetmek → turn down."
+   },
+   {
+    "q": "The new law ______ major changes in the education system.",
+    "o": [
+     "brought about",
+     "ran out of",
+     "took off",
+     "gave up",
+     "put out"
+    ],
+    "a": 0,
+    "e": "Neden olmak → bring about."
+   },
+   {
+    "q": "Women ______ more than half of the university's students.",
+    "o": [
+     "stand for",
+     "account for",
+     "care for",
+     "look for",
+     "call for"
+    ],
+    "a": 1,
+    "e": "Oluşturmak (oran) → account for."
+   }
+  ]
+ },
+ "32": {
+  "notes": {
+   "kural": "Olumsuz ya da kısıtlayıcı bir ifade cümle başına gelince devrik yapı kullanılır: Never have I seen …, Hardly had I arrived when …, No sooner had … than …, Not only did …, Only then did …, Not until … did … Vurgu: It is/was … that/who …",
+   "sinyal": "Never, Rarely, Seldom, Hardly, No sooner, Not only, Only after/then, Not until",
+   "tuzak": "Eşleşmeleri karıştırma: Hardly/Scarcely … when; No sooner … than.",
+   "ornek": [
+    "Never have I seen such a view.",
+    "No sooner had we sat down than the phone rang."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "Never ______ such a beautiful view.",
+    "o": [
+     "I had seen",
+     "have I seen",
+     "I saw",
+     "I have seen",
+     "did I saw"
+    ],
+    "a": 1,
+    "e": "Never başta → devrik: have I seen."
+   },
+   {
+    "q": "No sooner had we sat down ______ the phone rang.",
+    "o": [
+     "as",
+     "than",
+     "then",
+     "when",
+     "that"
+    ],
+    "a": 1,
+    "e": "No sooner … than."
+   },
+   {
+    "q": "Hardly had she arrived ______ it started to rain.",
+    "o": [
+     "than",
+     "when",
+     "until",
+     "that",
+     "then"
+    ],
+    "a": 1,
+    "e": "Hardly … when."
+   },
+   {
+    "q": "It was Ali ______ broke the window, not his brother.",
+    "o": [
+     "what",
+     "whose",
+     "which",
+     "who",
+     "whom"
+    ],
+    "a": 3,
+    "e": "Vurgu yapısı, insan → It was … who."
+   },
+   {
+    "q": "Only after the test results came ______ the seriousness of the illness.",
+    "o": [
+     "they understood",
+     "did they understand",
+     "had they understand",
+     "understood they",
+     "they did understand"
+    ],
+    "a": 1,
+    "e": "Only after … → devrik: did they understand."
+   },
+   {
+    "q": "Not until midnight ______ home.",
+    "o": [
+     "came he",
+     "he did come",
+     "he came",
+     "did he come",
+     "had come he"
+    ],
+    "a": 3,
+    "e": "Not until … → devrik: did he come."
+   }
+  ]
+ },
+ "33": {
+  "notes": {
+   "kural": "a/an: ilk kez anılan tekil sayılabilen isim; the: bilinen ya da tek olan; genel anlamda çoğul ya da sayılamayan isim artikelsiz kullanılır. Dönüşlü zamirler (myself, themselves): özne ve nesne aynıysa ya da vurgu için. each other / one another: karşılıklı.",
+   "sinyal": "the sun, the world; by myself (yalnız başıma)",
+   "tuzak": "Sayılamayan isimler (information, advice, research, equipment, news) a/an almaz ve çoğul olmaz.",
+   "ornek": [
+    "She gave me some useful advice.",
+    "They blamed themselves."
+   ]
+  },
+  "grammar": [
+   {
+    "q": "She gave me some useful ______.",
+    "o": [
+     "an advice",
+     "advices",
+     "advise",
+     "the advices",
+     "advice"
+    ],
+    "a": 4,
+    "e": "advice sayılamaz."
+   },
+   {
+    "q": "______ sun rises in the east.",
+    "o": [
+     "A",
+     "The",
+     "One",
+     "An",
+     "Some"
+    ],
+    "a": 1,
+    "e": "Tek olan → the."
+   },
+   {
+    "q": "They blamed ______ for the mistake.",
+    "o": [
+     "them",
+     "their",
+     "they",
+     "theirs",
+     "themselves"
+    ],
+    "a": 4,
+    "e": "Özne ve nesne aynı → themselves."
+   },
+   {
+    "q": "The two friends helped ______ with their homework.",
+    "o": [
+     "theirs",
+     "itself",
+     "themselves",
+     "each other",
+     "ourselves"
+    ],
+    "a": 3,
+    "e": "Karşılıklı → each other."
+   },
+   {
+    "q": "I need ______ information about the course.",
+    "o": [
+     "many",
+     "an",
+     "some",
+     "few",
+     "a"
+    ],
+    "a": 2,
+    "e": "Sayılamayan → some."
+   },
+   {
+    "q": "He lives by ______ in a small flat.",
+    "o": [
+     "he",
+     "his own",
+     "his",
+     "himself",
+     "him"
+    ],
+    "a": 3,
+    "e": "Yalnız başına → by himself."
+   }
+  ]
+ }
 }

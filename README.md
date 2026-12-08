@@ -1,33 +1,51 @@
 # YDS Coach
 
-Kişisel YDS çalışma uygulaması: 115 günlük plan (4 Aralık 2026 → YDS/1, 28 Mart 2027), günlük kelime, kalıp, tekrar, gramer ve okuma testleri, tamamlanan günlerin işaretlenmesi ve her gün mail hatırlatması.
+YDS'ye hazırlık için kişisel çalışma uygulaması: 115 günlük plan, günlük kelime, kalıp, tekrar ve gramer testleri, konu özetleri, sesli telaffuz, hata alıştırması ve e-posta hatırlatmaları.
+
+Site: https://aliabbastatli.github.io/yds-coach/
+
+## Nasıl çalışır
+
+- Giriş şifresizdir: e-postaya gelen kodla ya da bağlantıyla girilir. İlk girişte hesap açılır.
+- Her kullanıcının programı kendi başlangıç gününden (hesabın açıldığı gün) sayılır.
+- Her gün sadece o günün çalışması açılır; günler arasında geçiş yoktur.
+- Günün bütün testleri bitince gün tamamlanmış sayılır.
+- İlk girişte hatırlatmalar 08:30 ve 20:30 olarak açılır; kullanıcı Ayarlar'dan değiştirir.
 
 ## Yapı
 
 | Yol | Ne işe yarar |
 |---|---|
-| `index.html`, `app.js`, `style.css` | GitHub Pages'te çalışan uygulama (derleme gerekmez) |
+| `index.html`, `app.js`, `style.css` | Uygulama (derleme gerekmez, GitHub Pages'te çalışır) |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Çevrimdışı çalışma ve ana ekrana ekleme |
+| `config.js` | Supabase Project URL ve publishable key (herkese açık olabilir) |
 | `data/plan.json` | 115 günlük plan: konu, kelime seti, tekrar günleri |
-| `data/sets.json` | 85 kelime seti, toplam 1500 kelime (kelime, tür, kalıp, Türkçe) |
-| `data/questions.json` | Günlere göre gramer ve okuma soruları (gün gün eklenecek) |
-| `config.js` | Supabase Project URL + publishable key (herkese açık olabilir) |
-| `progress/progress.json` | Eski yedek ilerleme dosyası; Supabase ayarlı değilse mail bunu okur |
-| `scripts/send_mail.py` | Hatırlatma mailleri: her kullanıcının seçtiği saat ve günlerde, Brevo ile |
-| `.github/workflows/daily-mail.yml` | 15 dakikada bir çalışır, saati gelen kullanıcılara gönderir |
+| `data/sets.json` | 85 kelime seti, 1500 kelime (kelime, tür, kalıp, Türkçe) |
+| `data/questions.json` | Gramer konu özetleri ve soruları (Faz 1), Gün 1 okuma metni |
+| `data/tactics.json` | Faz 2-3 soru tipleri için taktik notları |
+| `scripts/send_mail.py` | Hatırlatma mailleri (Brevo) |
+| `.github/workflows/daily-mail.yml` | Hatırlatma işini çalıştırır; dışarıdan da tetiklenebilir |
 
-## Kurulum
+## Supabase
 
-1. **Yayınlama:** Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`. Ücretsiz hesapta Pages için repo public olmalı (Settings → General → Change visibility).
-2. **Mail sırları:** Settings → Secrets and variables → Actions → *New repository secret*:
-   - `MAIL_USER` = gönderen Yandex adresi
-   - `YANDEX_PASS` = Yandex **uygulama şifresi** (normal şifre değil)
-   - `MAIL_TO` = mailin gideceği adres (isteğe bağlı; yoksa `MAIL_USER` adresine gider)
-3. **Mail testi:** Actions → *Hatırlatma mailleri* → *Run workflow* → `test_email` alanına bir adres yaz.
-4. **Giriş ve senkron (Supabase):** Şifresiz giriş: e-postaya gelen kod ya da bağlantı. İlk girişte hesap kendiliğinden açılır. `progress` tablosu RLS ile her kullanıcıya yalnızca kendi satırını gösterir. `config.js` içine Project URL ve publishable key yazılır. E-posta şablonlarında (Magic Link ve Confirm signup) `{{ .Token }}` bulunmalı. Supabase'in yerleşik mail servisi yalnızca proje ekibindeki adreslere gönderir; başkalarının giriş yapabilmesi için Supabase'e özel SMTP tanımlanmalıdır. Sabah maili `MAIL_TO` adresli kullanıcının ilerlemesini `SUPABASE_URL` ve `SUPABASE_SECRET_KEY` ile okur.
+- `progress` (ilerleme, JSON) ve `reminders` (hatırlatma ayarları) tabloları; RLS ile herkes yalnızca kendi satırını görür.
+- Giriş mailleri Brevo SMTP üzerinden gider (Authentication > Emails > SMTP Settings).
+- Zamanlayıcı: `pg_cron` + `pg_net` ile 10 dakikada bir GitHub'daki hatırlatma işini tetikler (token `private.secrets` tablosunda).
 
-## Yerelde çalıştırma
+## GitHub secret'ları
+
+| Secret | Açıklama |
+|---|---|
+| `SUPABASE_URL` | Supabase proje adresi |
+| `SUPABASE_SECRET_KEY` | Supabase secret key (`sb_secret_…`) |
+| `BREVO_API_KEY` | Brevo API anahtarı (`xkeysib-…`) |
+| `MAIL_FROM` | Brevo'da doğrulanmış gönderen adres |
+
+Deneme maili: Actions > Hatırlatma mailleri > Run workflow > `test_email`.
+
+## Yerelde
 
 ```bash
-python3 -m http.server 8000   # http://localhost:8000
-python3 scripts/send_mail.py morning --dry-run
+python3 -m http.server 8000
+SUPABASE_URL=… SUPABASE_SECRET_KEY=… python3 scripts/send_mail.py run --dry-run
 ```

@@ -101,7 +101,7 @@ def build(slot, today, progress):
     days = PLAN["days"]
     # Her kullanıcının programı kendi başlangıç gününden sayılır (uygulama ilk girişte yazar).
     start = dt.date.fromisoformat((progress or {}).get("start") or PLAN["start"])
-    exam = dt.date.fromisoformat(PLAN["exam"])
+    exam = dt.date.fromisoformat((progress or {}).get("exam") or PLAN["exam"])
     n = (today - start).days + 1
     if n < 1 or n > len(days):
         return None
@@ -115,7 +115,7 @@ def build(slot, today, progress):
         if not done(d):
             break
         streak += 1
-    exam_left = (exam - today).days
+    exam_left = max((exam - today).days, 0)
     e = html.escape
     link = f"{SITE}#/day/{n}"
     settings = f"{SITE}#/settings"

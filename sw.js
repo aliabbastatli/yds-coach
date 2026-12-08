@@ -1,8 +1,8 @@
 /* YDS Coach service worker: uygulama kabuğunu önbellekler, çevrimdışı da açılır.
    Kendi dosyalarımız için önce ağ (güncel kalsın), yazı tipi ve kütüphane için önce önbellek. */
-const CACHE = 'ydsc-v1';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon.svg',
-  'data/plan.json', 'data/sets.json', 'data/questions.json'];
+const CACHE = 'ydsc-v2';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
+  'data/plan.json', 'data/sets.json', 'data/questions.json', 'data/tactics.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

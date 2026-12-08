@@ -440,3 +440,49 @@ body::after {
 .hero { position: relative; }
 .topbar { background: color-mix(in srgb, var(--paper) 72%, transparent); }
 @media print { body::before, body::after { display: none; } }
+
+/* ---------- konu özeti / taktik kartı ---------- */
+.study { margin: 18px 0 4px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); padding: 4px 16px 12px; }
+.study summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none; min-height: 48px; font-weight: 800; }
+.study summary::-webkit-details-marker { display: none; }
+.study summary::after { content: "›"; font-size: 22px; color: var(--muted); transform: rotate(90deg); transition: transform .2s ease; margin-left: 4px; }
+.study:not([open]) summary::after { transform: none; }
+.study summary .muted { margin-left: auto; font-weight: 600; font-size: 12px; }
+.study-list { margin: 4px 0 0; display: grid; gap: 10px; }
+.study-list div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; align-items: start; }
+.study-list dt { font-size: 12px; font-weight: 800; color: var(--form); padding-top: 2px; }
+.study-list dd { margin: 0; font-size: 15px; line-height: 1.55; }
+.study-list .ex { display: flex; align-items: center; gap: 6px; font-style: italic; }
+.tips { margin: 4px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+.tips li::marker { color: var(--form); font-weight: 800; }
+
+/* ---------- sesli okuma düğmesi ---------- */
+.say {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; vertical-align: middle;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; flex: none;
+}
+.say svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.say:hover, .say:focus-visible { background: var(--form-soft); color: var(--form); }
+.say.inline { width: 34px; height: 34px; margin-left: 2px; }
+.say.big { width: 48px; height: 48px; margin-top: 4px; background: var(--form-soft); color: var(--form); }
+.say.big svg { width: 24px; height: 24px; }
+
+/* ---------- test sonucu: yanlışlar ---------- */
+.review { margin: 0; padding-left: 20px; display: grid; gap: 14px; }
+.review li { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.review li::marker { color: var(--muted); font-weight: 700; }
+.review p { margin: 4px 0; }
+.rq { font-weight: 700; }
+.pill-ok, .pill-bad { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin: 2px 4px 2px 0; }
+.pill-ok { background: var(--ok-soft); color: var(--ok); }
+.pill-bad { background: var(--form-soft); color: var(--form); text-decoration: line-through; }
+
+/* ---------- ilk giriş tanıtımı ---------- */
+.onboard { border: 1.5px solid var(--form); border-radius: var(--radius-l); background: var(--surface); padding: 20px; margin: 4px 0 14px; }
+.steps { margin: 6px 0 16px; padding-left: 22px; display: grid; gap: 10px; font-size: 15px; }
+.steps li::marker { color: var(--form); font-weight: 800; }
+
+input[type=date] {
+  min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700;
+}

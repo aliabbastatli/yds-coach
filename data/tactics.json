@@ -1,0 +1,128 @@
+[
+ {
+  "match": "Kelime",
+  "title": "Kelime soruları",
+  "tips": [
+   "Boşluğun önü ve arkasındaki kalıba bak (collocation): risk → reduce/increase, research → conduct.",
+   "Önce şıkların türünü ayır (fiil, sıfat, zarf), cümlede hangi tür gerektiğini bul.",
+   "Cümlenin olumlu ya da olumsuz yönü şıkkı çoğu zaman tek başına belirler."
+  ]
+ },
+ {
+  "match": "Gramer soruları",
+  "title": "Gramer soruları",
+  "tips": [
+   "Önce zaman sinyallerini işaretle: since, by the time, last year, currently.",
+   "Tekil/çoğul ve etken/edilgen uyumunu kontrol et.",
+   "Edat sorularında boşluktan önceki fiil ya da sıfatın kalıbını düşün."
+  ]
+ },
+ {
+  "match": "Cloze",
+  "title": "Cloze test",
+  "tips": [
+   "Paragrafı önce boşluklara takılmadan baştan sona oku, konuyu anla.",
+   "Her boşlukta bir önceki ve bir sonraki cümleyle bağ kur.",
+   "Bağlaç boşluklarında iki cümle arasındaki ilişkiyi belirle: zıtlık, sebep, ekleme."
+  ]
+ },
+ {
+  "match": "Cümle tamamlama",
+  "title": "Cümle tamamlama",
+  "tips": [
+   "Verilen yarımdaki bağlacı ve zamanı belirle; zaman uyumu olmayan şıkları ele.",
+   "Anlam ilişkisini kontrol et: zıtlık mı, sebep mi, amaç mı?",
+   "Zamir uyumu (he/they/it) şıkları hızla eler."
+  ]
+ },
+ {
+  "match": "Çeviri",
+  "title": "Çeviri",
+  "tips": [
+   "Önce ana özne ve yüklemi bul, sonra yan cümlelere geç.",
+   "Zamanı, kipi ve olumlu/olumsuzluğu karşılaştır.",
+   "Eksik ya da fazla bilgi veren şıkları ele: 'bazı' ↔ 'tüm', 'muhtemelen' ↔ 'kesinlikle'."
+  ]
+ },
+ {
+  "match": "Paragraf tamamlama",
+  "title": "Paragraf tamamlama",
+  "tips": [
+   "Boşluktan önceki ve sonraki cümlelere bak; zamirlerin neyi gösterdiğine dikkat et.",
+   "Konuyu değiştiren ya da yeni bir kavram getiren şıkları ele.",
+   "Boşluk sondaysa paragrafın vardığı sonuca uyan şıkkı seç."
+  ]
+ },
+ {
+  "match": "Paragraf",
+  "title": "Paragraf soruları",
+  "tips": [
+   "Önce soruyu oku, sonra paragrafı; ne aradığını bil.",
+   "Ana fikir sorularında ilk ve son cümleye odaklan.",
+   "Metinde olmayan genellemeleri (always, all, never) içeren şıkları ele."
+  ]
+ },
+ {
+  "match": "Diyalog",
+  "title": "Diyalog ve yakın anlam",
+  "tips": [
+   "Boşluktan sonraki cevaba bak; soru-cevap uyumu çoğu zaman şıkkı belirler.",
+   "Konuşmacının tutumunu (onay, itiraz, şaşkınlık) takip et.",
+   "Yakın anlamda zaman, kip ve olumsuzluk birebir korunmalı."
+  ]
+ },
+ {
+  "match": "Anlamca en yakın",
+  "title": "Anlamca en yakın cümle",
+  "tips": [
+   "Zaman, kip (must, might) ve olumsuzluk birebir korunmalı.",
+   "Anlamı genişleten ya da daraltan şıkları ele.",
+   "Neden-sonuç yönünü ters çeviren şıklara dikkat et."
+  ]
+ },
+ {
+  "match": "Anlamı bozan",
+  "title": "Anlamı bozan cümle",
+  "tips": [
+   "Paragrafın konusunu ilk cümleden belirle.",
+   "Konuyla ilgili görünen ama farklı yöne giden cümleyi ara.",
+   "Zamirlerin ve bağlaçların akışı bozduğu cümleye dikkat et."
+  ]
+ },
+ {
+  "match": "Zayıf soru tipi",
+  "title": "Zayıf soru tipi çalışması",
+  "tips": [
+   "Hata defterinde en çok işaretlediğin nedeni seç.",
+   "Sadece o soru tipinden süre tutarak çöz.",
+   "Her yanlışın nedenini bir cümleyle yaz."
+  ]
+ },
+ {
+  "match": "Hata defteri",
+  "title": "Hata analizi",
+  "tips": [
+   "Son 2 haftanın yanlışlarını tek tek oku.",
+   "En çok yanlış yaptığın 2 konuyu belirle.",
+   "O konuların özetini yeniden yaz ve 10 soru çöz."
+  ]
+ },
+ {
+  "match": "DENEME",
+  "title": "Deneme stratejisi",
+  "tips": [
+   "Süre tut: 80 soru 180 dakika; tam denemede sınav saatinde başla.",
+   "Önce kelime ve gramer (≈25 dk), sonra cloze ve cümle tamamlama, en son paragraflar.",
+   "Hiçbir soruyu boş bırakma; yanlış doğruyu götürmez."
+  ]
+ },
+ {
+  "match": "analizi",
+  "title": "Deneme analizi",
+  "tips": [
+   "Her yanlışı hata defterine işle ve nedenini işaretle.",
+   "Bölüm bölüm doğru sayılarını karşılaştır, en zayıf bölümü belirle.",
+   "Yarınki zayıf soru tipi çalışmasını o bölüme ayır."
+  ]
+ }
+]

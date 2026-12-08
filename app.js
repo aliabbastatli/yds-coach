@@ -10,7 +10,7 @@
   const EMPTY = () => ({ version: 1, days: {}, wrong: {} });
   const TZ = 'Europe/Istanbul';
 
-  let PLAN = null, SETS = null, QUESTIONS = {};
+  let PLAN = null, SETS = null, QUESTIONS = {}, TACTICS = [];
   let progress = { version: 1, days: {}, wrong: {} };
   let saveTimer = null;
   let sb = null;          // Supabase istemcisi
@@ -96,6 +96,9 @@
     // Her kullanıcının programı kendi başlangıç gününden sayılır; iki kayıt varsa erken olanı geçerli.
     const starts = [a.start, b.start].filter(Boolean).sort();
     if (starts.length) out.start = starts[0];
+    // Sınav tarihi: en son değiştirilen geçerli.
+    const ex = [a, b].filter(x => x.exam).sort((x, y) => (y.examU || 0) - (x.examU || 0))[0];
+    if (ex) { out.exam = ex.exam; out.examU = ex.examU || 0; }
     return out;
   }
 
@@ -191,6 +194,7 @@
   }
   function daysBetween(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
   const userStart = () => progress.start || todayISO();
+  const examDate = () => progress.exam || PLAN.exam;
   function todayDayNo() {
     const n = daysBetween(userStart(), todayISO()) + 1;
     return Math.min(Math.max(n, 1), PLAN.days.length);
@@ -276,9 +280,30 @@
       if (items.length < 10) items = [...items, ...sample(learned.filter(w => !items.includes(w)), 15 - items.length)];
       return shuffle(items).slice(0, 20).map((w, i) => (i % 2 ? mcqMeaning(w, pool) : mcqWord(w, pool)));
     }
-    if (type === 'gramer') return (QUESTIONS[n]?.grammar || []).slice();
+    if (type === 'gramer') return shuffle(grammarFor(n).qs);
     if (type === 'okuma') return (QUESTIONS[n]?.reading?.questions || []).slice();
     return [];
+  }
+
+  // Günün gramer soruları. Tekrar günlerinde önceki günlerin sorularından karışık bir test kurulur.
+  function grammarFor(n) {
+    const own = QUESTIONS[n]?.grammar;
+    if (own?.length) return { qs: own, review: false };
+    const topic = dayInfo(n).topic;
+    let from = 0, count = 0;
+    if (/^HAFTALIK TEKRAR/.test(topic)) { from = Math.max(1, n - 6); count = 15; }
+    else if (/^Gramer genel tekrar/.test(topic)) { from = 1; count = 20; }
+    else if (/^FAZ 1 BİTİŞ/.test(topic)) { from = 1; count = 40; }
+    else if (/^MİNİ DENEME|^YARIM DENEME/.test(topic)) { from = 1; count = 30; }
+    if (!count) return { qs: [], review: false };
+    const pool = [];
+    for (let d = from; d < n; d++) pool.push(...(QUESTIONS[d]?.grammar || []));
+    return { qs: sample(pool, Math.min(count, pool.length)), review: true };
+  }
+  function notesFor(n) { return QUESTIONS[n]?.notes || null; }
+  function tacticFor(n) {
+    const topic = dayInfo(n).topic;
+    return TACTICS.find(t => topic.includes(t.match)) || null;
   }
 
   function tasksFor(n) {
@@ -287,7 +312,8 @@
     if (info.set) t.push({ type: 'kelime', title: `Yeni kelimeler (Set ${info.set})`, sub: `${setWords(info.set).length} kelime · ${info.setLabel}` });
     if (info.set) t.push({ type: 'kalip', title: 'Kalıp testi', sub: 'Kelimeyi kalıbın içinde bul' });
     if (n > 1) t.push({ type: 'tekrar', title: 'Tekrar testi', sub: info.reviewDays.length ? `Gün ${info.reviewDays.join(', ')} + hatalı kelimeler` : 'Önceki kelimeler + hatalı kelimeler' });
-    if (QUESTIONS[n]?.grammar?.length) t.push({ type: 'gramer', title: 'Gramer & kelime soruları', sub: `${QUESTIONS[n].grammar.length} YDS tipi soru` });
+    const g = grammarFor(n);
+    if (g.qs.length) t.push({ type: 'gramer', title: g.review ? 'Gramer tekrar testi' : 'Gramer soruları', sub: g.review ? `${g.qs.length} soru, önceki günlerin konularından` : `${g.qs.length} YDS tipi soru` });
     if (QUESTIONS[n]?.reading) t.push({ type: 'okuma', title: `Okuma: ${QUESTIONS[n].reading.title}`, sub: `${QUESTIONS[n].reading.questions.length} soru` });
     return t;
   }
@@ -298,7 +324,7 @@
 
   function viewHome() {
     const n = todayDayNo();
-    const examLeft = Math.max(daysBetween(todayISO(), PLAN.exam), 0);
+    const examLeft = Math.max(daysBetween(todayISO(), examDate()), 0);
     const total = PLAN.days.length;
     const pct = Math.round((doneCount() / total) * 100);
     $app.innerHTML = `
@@ -311,9 +337,28 @@
         </dl>
         <div class="meter" role="img" aria-label="Programın yüzde ${pct}'i tamamlandı"><span style="width:${pct}%"></span></div>
       </section>
+      ${onboardCard()}
       ${missedCount() ? `<p class="notice">${missedCount()} gün tamamlanmadan geçti. Geçmiş günler tekrar açılmaz; bugüne odaklan, tekrar testleri eksikleri kapatır.</p>` : ''}
       ${dayCard(n)}`;
     bindDayCard(n);
+    document.getElementById('onboardOk')?.addEventListener('click', () => {
+      ls.set(`ydsc.onboarded.${user?.id || 'local'}`, '1');
+      document.getElementById('onboard')?.remove();
+    });
+  }
+
+  function onboardCard() {
+    if (ls.get(`ydsc.onboarded.${user?.id || 'local'}`)) return '';
+    return `<section class="onboard" id="onboard">
+      <h2 class="card-title">YDS Coach nasıl çalışır?</h2>
+      <ol class="steps">
+        <li><b>Her gün bir gün açılır.</b> Sadece bugünün konusu ve testleri açık; geçmiş ya da gelecek günlere geçilmez.</li>
+        <li><b>Önce konu özetini oku, sonra testleri çöz.</b> Bütün testler bitince gün kendiliğinden tamamlanır.</li>
+        <li><b>Yanlışların kaybolmaz.</b> Yanlış yaptığın kelimeler tekrar testlerinde ve Kelimelerim sayfasında yeniden çıkar.</li>
+        <li><b>Hatırlatmalar açık.</b> Her sabah 08:30'da günün planı, akşam 20:30'da gün bitmediyse hatırlatma gelir; Ayarlar'dan değiştirebilirsin.</li>
+      </ol>
+      <button class="btn primary" id="onboardOk" type="button">Anladım, başlayalım</button>
+    </section>`;
   }
 
   function dayCard(n) {
@@ -340,9 +385,10 @@
         <ul class="day-facts">${facts.map(f => `<li>${f}</li>`).join('')}</ul>
         ${info.set ? `<a class="btn ghost" href="#/day/${n}/words">Kelime listesini aç</a>` : ''}
       </header>
+      ${studyCard(n)}
       <h2 class="section-title">Antrenman</h2>
       <div class="tasks">${tlist || '<p class="muted">Bu gün için uygulama içi test yok. Plandaki çalışmayı kitabından ya da denemenden yap.</p>'}</div>
-      ${!QUESTIONS[n] && info.questionCount ? `<div class="manual">
+      ${!grammarFor(n).qs.length && info.questionCount ? `<div class="manual">
         <label for="manual">Kitap ya da denemede kaç doğru yaptın?</label>
         <div class="row"><input id="manual" type="text" inputmode="numeric" value="${esc(p.scores?.manual?.c ?? '')}"><span class="muted">/ ${info.questionCount}</span><button class="btn ghost" id="saveManual">Kaydet</button></div></div>` : ''}
       <div class="day-actions">
@@ -350,6 +396,31 @@
         ${n < PLAN.days.length ? `<span class="muted">Gün ${n + 1} yarın açılır.</span>` : ''}
       </div>
     </section>`;
+  }
+
+  // Konu özeti (Faz 1) ya da soru tipi taktikleri (Faz 2-3). Testten önce okunacak kısa not.
+  function studyCard(n) {
+    const notes = notesFor(n);
+    if (notes) {
+      return `<details class="study" open>
+        <summary><span>Konu özeti</span><span class="muted">2 dk</span></summary>
+        <dl class="study-list">
+          <div><dt>Kural</dt><dd>${esc(notes.kural)}</dd></div>
+          <div><dt>Sinyal</dt><dd>${esc(notes.sinyal)}</dd></div>
+          <div><dt>Tuzak</dt><dd>${esc(notes.tuzak)}</dd></div>
+          <div><dt>Örnek</dt><dd>${notes.ornek.map(o => `<span class="ex">${esc(o)}<button type="button" class="say" data-say="${esc(o)}" aria-label="Sesli oku">${SPEAK_ICON}</button></span>`).join('')}</dd></div>
+        </dl>
+        <p class="note">Bu özeti defterindeki gramer bölümüne de yaz.</p>
+      </details>`;
+    }
+    const t = tacticFor(n);
+    if (t) {
+      return `<details class="study" open>
+        <summary><span>${esc(t.title)}: taktikler</span><span class="muted">1 dk</span></summary>
+        <ol class="tips">${t.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+      </details>`;
+    }
+    return '';
   }
 
   function bindDayCard(n) {
@@ -390,7 +461,7 @@
         <div class="flash-wrap">
           <button class="flash" id="card" type="button" aria-live="polite">
             <span class="flash-inner">
-              <span class="flash-face flash-front"><b id="fw"></b><span id="fk" class="muted"></span></span>
+              <span class="flash-face flash-front"><b id="fw"></b><span id="fk" class="muted"></span><span class="say big" id="fsay" role="button" tabindex="0" aria-label="Sesli oku">${SPEAK_ICON}</span></span>
               <span class="flash-face flash-back"><b id="fm"></b><span id="ft" class="muted"></span></span>
             </span>
           </button>
@@ -410,6 +481,7 @@
         document.getElementById('fm').textContent = w.m;
         document.getElementById('ft').textContent = `${w.w} (${w.t})`;
         document.getElementById('fc').textContent = `${i + 1} / ${deck.length}`;
+        document.getElementById('fsay').dataset.say = w.w;
       };
       const go = d => { i = (i + d + deck.length) % deck.length; card.classList.add('swap'); setTimeout(() => { show(); card.classList.remove('swap'); }, 140); };
       card.addEventListener('click', () => card.classList.toggle('flipped'));
@@ -423,7 +495,7 @@
       $app.innerHTML = `${head}
         <div class="row" style="margin-top:12px"><button class="btn ghost" id="hide">Türkçeyi gizle</button></div>
         <table class="words" id="wt"><thead><tr><th>#</th><th>Kelime</th><th>Kalıp</th><th>Türkçesi</th></tr></thead><tbody>
-        ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
+        ${ws.map((w, i) => `<tr><td class="muted">${i + 1}</td><td><span class="w">${esc(w.w)}</span> <span class="ty">(${esc(w.t)})</span> <button type="button" class="say" data-say="${esc(w.w)}" aria-label="${esc(w.w)} sesli oku">${SPEAK_ICON}</button></td><td>${esc(w.k)}</td><td class="tr">${esc(w.m)}</td></tr>`).join('')}
         </tbody></table>`;
       const wt = document.getElementById('wt');
       document.getElementById('hide').addEventListener('click', e => { wt.classList.toggle('hide-tr'); e.currentTarget.textContent = wt.classList.contains('hide-tr') ? 'Türkçeyi göster' : 'Türkçeyi gizle'; wt.querySelectorAll('td.tr').forEach(td => td.classList.remove('show')); });
@@ -467,35 +539,55 @@
     const wrongList = Object.entries(progress.wrong).sort((a, b) => b[1] - a[1]).slice(0, 30);
     $app.innerHTML = `<h1 class="page-title">Kelimelerim</h1>
       <p class="muted">Bugüne kadar ${rows.length} kelime. Yanlış yaptıkların tekrar testinde öncelikli çıkar.</p>
-      ${wrongList.length ? `<h2 class="section-title">En çok yanlış yaptıkların</h2><p class="tags">${wrongList.map(([w, c]) => `<span class="tag">${esc(w)} ×${c}</span>`).join('')}</p>` : ''}
+      ${wrongList.length ? `<a class="btn primary" href="#/practice" style="margin:6px 0 4px">Hatalarımı çalış (${Math.min(wrongList.length, 15)} kelime)</a>
+        <h2 class="section-title">En çok yanlış yaptıkların</h2><p class="tags">${wrongList.map(([w, c]) => `<span class="tag">${esc(w)} ×${c}</span>`).join('')}</p>` : ''}
       <label for="q">Ara</label><input id="q" type="search" placeholder="kelime ya da Türkçe">
       <table class="words"><thead><tr><th>Kelime</th><th>Türkçesi</th><th>Gün</th></tr></thead><tbody id="tb"></tbody></table>`;
     const tb = document.getElementById('tb');
     const render = (f = '') => {
       const s = f.toLowerCase();
       tb.innerHTML = rows.filter(r => !s || r.w.toLowerCase().includes(s) || r.m.toLowerCase().includes(s))
-        .map(r => `<tr><td><span class="w">${esc(r.w)}</span> <span class="ty">(${esc(r.t)})</span><br><span class="muted">${esc(r.k)}</span></td><td>${esc(r.m)}</td><td class="muted">${r.day}</td></tr>`).join('');
+        .map(r => `<tr><td><span class="w">${esc(r.w)}</span> <span class="ty">(${esc(r.t)})</span> <button type="button" class="say" data-say="${esc(r.w)}" aria-label="${esc(r.w)} sesli oku">${SPEAK_ICON}</button><br><span class="muted">${esc(r.k)}</span></td><td>${esc(r.m)}</td><td class="muted">${r.day}</td></tr>`).join('');
     };
     render();
     document.getElementById('q').addEventListener('input', e => render(e.target.value));
   }
 
-  function viewQuiz(n, type) {
-    const qs = buildQuiz(n, type);
-    if (!qs.length) { $app.innerHTML = `<p>Bu test için soru yok.</p><a class="btn" href="#/day/${n}">Geri</a>`; return; }
-    const title = tasksFor(n).find(t => t.type === type)?.title || 'Test';
-    const reading = type === 'okuma' ? QUESTIONS[n].reading : null;
+  // ---------- sesli okuma ----------
+  const SPEAK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  let enVoice = null;
+  function pickVoice() {
+    const vs = window.speechSynthesis?.getVoices() || [];
+    enVoice = vs.find(v => /en[-_]US/i.test(v.lang) && /Google|Samantha|Microsoft/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text) {
+    if (!('speechSynthesis' in window)) { toast('Bu tarayıcı sesli okumayı desteklemiyor', 'error', 2500); return; }
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 0.92; if (enVoice) u.voice = enVoice;
+    speechSynthesis.speak(u);
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-say]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    speak(b.dataset.say);
+  }, true);
+
+  // ---------- test motoru (gün testleri ve hata alıştırması ortak) ----------
+  function runQuiz({ qs, title, backHref, backLabel, routePrefix, reading = null, onFinish }) {
     let i = 0, correct = 0, answered = false;
-    const wrongHere = [];
+    const missed = [];   // sonuç ekranında gösterilecek yanlışlar
 
     const draw = () => {
       const q = qs[i];
-      $app.innerHTML = `<a class="back" href="#/day/${n}">Gün ${n}</a>
+      $app.innerHTML = `<a class="back" href="${backHref}">${esc(backLabel)}</a>
         <section class="card quiz">
           <div class="quiz-head"><b>${esc(title)}</b><span class="muted">${i + 1} / ${qs.length}</span></div>
           <div class="progressbar" aria-hidden="true"><div style="width:${(i / qs.length) * 100}%"></div></div>
           ${reading ? `<details ${i === 0 ? 'open' : ''} style="margin-top:12px"><summary><b>Metni göster</b></summary><p class="reading">${esc(reading.text)}</p></details>` : ''}
-          <div class="q">${esc(q.q)}</div>
+          <div class="q">${esc(q.q)}${q.word ? ` <button type="button" class="say inline" data-say="${esc(q.word)}" aria-label="${esc(q.word)} kelimesini sesli oku">${SPEAK_ICON}</button>` : ''}</div>
           <div class="opts">${q.o.map((o, k) => `<button class="opt" data-k="${k}"><span class="bubble">${LETTERS[k]}</span><span class="opt-text">${esc(o)}</span></button>`).join('')}</div>
           <div id="fb"></div>
         </section>`;
@@ -509,7 +601,17 @@
       const q = qs[i];
       const ok = k === q.a;
       buzz(ok ? 12 : [20, 40, 20]);
-      if (ok) correct++; else if (q.word) { wrongHere.push(q.word); progress.wrong[q.word] = (progress.wrong[q.word] || 0) + 1; }
+      if (ok) {
+        correct++;
+        // Hata alıştırmasında doğru bilinen kelimenin hata sayısı azalır.
+        if (q.word && routePrefix === '#/practice' && progress.wrong[q.word]) {
+          progress.wrong[q.word] -= 1;
+          if (progress.wrong[q.word] <= 0) delete progress.wrong[q.word];
+        }
+      } else {
+        missed.push({ q: q.q, right: q.o[q.a], mine: q.o[k], e: q.e });
+        if (q.word) progress.wrong[q.word] = (progress.wrong[q.word] || 0) + 1;
+      }
       $app.querySelectorAll('.opt').forEach(b => {
         const kk = +b.dataset.k; b.disabled = true;
         if (kk === q.a) b.classList.add('correct'); else if (kk === k) b.classList.add('wrong');
@@ -521,30 +623,70 @@
     };
 
     const finish = () => {
-      const p = dayProg(n);
-      const prev = p.scores[type];
-      p.scores[type] = { c: correct, t: qs.length, at: new Date().toISOString(), best: Math.max(correct, prev?.best || 0) };
-      if (tasksFor(n).every(t => p.scores[t.type]) && !p.done) { p.done = true; p.doneAt = new Date().toISOString(); }
-      p.u = Date.now();
+      const extra = onFinish(correct, qs.length) || '';
       scheduleSave();
+      const pct = Math.round((correct / qs.length) * 100);
       $app.innerHTML = `<section class="card">
         <p class="result"><b>${correct}</b><span>/ ${qs.length}</span></p>
-        <p class="muted">${esc(title)} · Gün ${n}</p>
-        ${wrongHere.length ? `<p class="muted">Tekrar listesine eklenenler:</p><p class="tags"> ${[...new Set(wrongHere)].map(w => `<span class="tag">${esc(w)}</span>`).join('')}</p>` : '<p>Hepsi doğru.</p>'}
-        ${p.done ? '<p class="flag ok">Günün bütün testleri bitti, gün tamamlandı.</p>' : ''}
-        <div class="row"><a class="btn primary" href="#/day/${n}">Güne dön</a><a class="btn" href="#/quiz/${n}/${type}?r=${Date.now()}">Tekrar çöz</a></div>
+        <p class="muted">${esc(title)} · %${pct} doğru</p>
+        <div class="meter" style="margin:12px 0 4px"><span style="width:${pct}%"></span></div>
+        ${extra}
+        ${missed.length ? `<h2 class="section-title">Yanlışların</h2>
+          <ol class="review">${missed.map(m => `<li><p class="rq">${esc(m.q)}</p>
+            <p><span class="pill-ok">${esc(m.right)}</span>${m.mine ? ` <span class="pill-bad">${esc(m.mine)}</span>` : ''}</p>
+            ${m.e ? `<p class="muted">${esc(m.e)}</p>` : ''}</li>`).join('')}</ol>
+          <p class="note">Yanlış yaptığın kelimeler tekrar testlerinde ve Kelimelerim sayfasındaki hata alıştırmasında yeniden çıkar.</p>`
+        : '<p class="flag ok">Hepsi doğru.</p>'}
+        <div class="row" style="margin-top:16px"><a class="btn primary" href="${backHref}">${esc(backLabel)}</a><a class="btn ghost" href="${routePrefix}?r=${Date.now()}">Tekrar çöz</a></div>
       </section>`;
     };
+
     // Klavye: A–E ya da 1–5 ile işaretle, Enter ile devam et.
     const onKey = e => {
-      if (!location.hash.startsWith(`#/quiz/${n}/${type}`)) { document.removeEventListener('keydown', onKey); return; }
+      if (!location.hash.startsWith(routePrefix)) { document.removeEventListener('keydown', onKey); return; }
       if (e.target.closest('input, textarea')) return;
-      const k = 'abcde'.indexOf(e.key.toLowerCase()) >= 0 ? 'abcde'.indexOf(e.key.toLowerCase()) : '12345'.indexOf(e.key);
+      const lk = e.key.toLowerCase();
+      const k = 'abcde'.includes(lk) && lk.length === 1 ? 'abcde'.indexOf(lk) : '12345'.indexOf(e.key);
       if (!answered && k >= 0 && k < qs[i].o.length) { e.preventDefault(); pick(k); }
       else if (answered && e.key === 'Enter' && document.activeElement?.id !== 'next') { e.preventDefault(); document.getElementById('next')?.click(); }
     };
     document.addEventListener('keydown', onKey);
     draw();
+  }
+
+  function viewQuiz(n, type) {
+    const qs = buildQuiz(n, type);
+    if (!qs.length) { $app.innerHTML = `<p>Bu test için soru yok.</p><a class="btn" href="#/">Bugün</a>`; return; }
+    runQuiz({
+      qs, title: tasksFor(n).find(t => t.type === type)?.title || 'Test',
+      backHref: '#/', backLabel: `Gün ${n}`, routePrefix: `#/quiz/${n}/${type}`,
+      reading: type === 'okuma' ? QUESTIONS[n].reading : null,
+      onFinish: (correct, total) => {
+        const p = dayProg(n);
+        const prev = p.scores[type];
+        p.scores[type] = { c: correct, t: total, at: new Date().toISOString(), best: Math.max(correct, prev?.best || 0) };
+        if (tasksFor(n).every(t => p.scores[t.type]) && !p.done) { p.done = true; p.doneAt = new Date().toISOString(); }
+        p.u = Date.now();
+        return p.done ? '<p class="flag ok">Günün bütün testleri bitti, gün tamamlandı.</p>' : '';
+      },
+    });
+  }
+
+  // Kelimelerim > hata alıştırması: en çok yanlış yapılan kelimelerden 15 soru.
+  function viewPractice() {
+    const pool = allWords();
+    const words = Object.entries(progress.wrong).sort((x, y) => y[1] - x[1]).slice(0, 15)
+      .map(([w]) => pool.find(x => x.w === w)).filter(Boolean);
+    if (!words.length) {
+      $app.innerHTML = `<a class="back" href="#/words">Kelimelerim</a><section class="card"><h1 class="page-title">Hata alıştırması</h1>
+        <p class="muted">Henüz yanlış yaptığın kelime yok. Testlerde yanlış yaptığın kelimeler burada birikir.</p></section>`;
+      return;
+    }
+    const qs = shuffle(words).map((w, i) => (i % 2 ? mcqMeaning(w, pool) : mcqWord(w, pool)));
+    runQuiz({
+      qs, title: 'Hata alıştırması', backHref: '#/words', backLabel: 'Kelimelerim', routePrefix: '#/practice',
+      onFinish: () => '<p class="note">Doğru bildiğin kelimelerin hata sayısı azaldı.</p>',
+    });
   }
 
   function viewSettings() {
@@ -564,6 +706,15 @@
         <p class="note" style="margin-top:0">Yükleniyor…</p>
       </section>
       <section class="card">
+        <h2 class="card-title">Sınav tarihi</h2>
+        <p class="note" style="margin-top:0">Ana sayfadaki ve maillerdeki geri sayım bu tarihe göre hesaplanır.</p>
+        <div class="row" style="margin-top:10px">
+          <input type="date" id="examAt" value="${esc(examDate())}" min="${todayISO()}" aria-label="Sınav tarihi">
+          <button class="btn ghost" id="examSave" type="button">Kaydet</button>
+        </div>
+        <p class="note">Varsayılan: YDS/1, 28 Mart 2027.</p>
+      </section>
+      <section class="card">
         <h2 class="card-title">Hesap</h2>
         ${user ? `<p>Giriş yapıldı: <b>${esc(user.email)}</b></p><p class="note">İlerlemen Supabase’te saklanıyor. Hangi cihazdan girersen gir aynı veriyi görürsün.</p>
           <div class="row"><button class="btn ghost" id="syncNow">Şimdi senkronla</button><button class="btn danger" id="logout">Çıkış yap</button></div>`
@@ -576,6 +727,13 @@
     document.getElementById('logout')?.addEventListener('click', logout);
     $app.querySelectorAll('[data-theme-pref]').forEach(b => b.addEventListener('click', e => { const r = b.getBoundingClientRect(); switchTheme(b.dataset.themePref, r.left + r.width / 2, r.top + r.height / 2); }));
     renderReminders();
+    document.getElementById('examSave')?.addEventListener('click', () => {
+      const v = document.getElementById('examAt').value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast('Geçerli bir tarih seç', 'error', 2200); return; }
+      progress.exam = v; progress.examU = Date.now();
+      scheduleSave(0);
+      toast(`Sınav tarihi kaydedildi: ${fmtDate(v)}`, 'ok', 2000);
+    });
     document.getElementById('export').addEventListener('click', () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 1)], { type: 'application/json' }));
@@ -801,14 +959,15 @@
     else if (parts[0] === 'day' && parts[2] === 'words') viewWordsOfDay(num(parts[1]));
     else if (parts[0] === 'day') viewDay(num(parts[1]));
     else if (parts[0] === 'quiz') viewQuiz(num(parts[1]), parts[2]);
+    else if (parts[0] === 'practice') viewPractice();
     else viewHome();
     window.scrollTo(0, 0);
   }
 
   async function init() {
-    const [plan, sets, questions] = await Promise.all(['data/plan.json', 'data/sets.json', 'data/questions.json']
+    const [plan, sets, questions, tactics] = await Promise.all(['data/plan.json', 'data/sets.json', 'data/questions.json', 'data/tactics.json']
       .map(u => fetch(u, { cache: 'no-cache' }).then(r => r.json())));
-    PLAN = plan; SETS = sets; QUESTIONS = questions;
+    PLAN = plan; SETS = sets; QUESTIONS = questions; TACTICS = tactics;
     if (cloudReady()) {
       sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
       const { data } = await sb.auth.getSession();   // maildeki bağlantıdan dönüşte oturumu da burada alır
@@ -816,7 +975,7 @@
       sb.auth.onAuthStateChange((_e, session) => {
         const was = user?.id;
         user = session?.user || null;
-        if (user && user.id !== was) { loadLocal(); loadRemote().then(() => { if (!location.hash.startsWith('#/quiz/')) route(); }); }
+        if (user && user.id !== was) { loadLocal(); loadRemote().then(() => { if (!/^#\/(quiz|practice)/.test(location.hash)) route(); }); }
         if (!user && was) { loadLocal(); route(); }
       });
       if (/access_token=|error_description=/.test(location.hash)) history.replaceState(null, '', location.pathname + '#/');
@@ -831,7 +990,7 @@
     });
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
     route();
-    const inQuiz = () => location.hash.startsWith('#/quiz/');
+    const inQuiz = () => /^#\/(quiz|practice)/.test(location.hash);
     await loadRemote();
     if (!inQuiz()) route();
     document.addEventListener('visibilitychange', () => {
