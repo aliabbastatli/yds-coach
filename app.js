@@ -532,25 +532,126 @@
     });
   }
 
+  // ---------- Kelimelerim: arama, filtre, sıralama, sayfalama ----------
+  const WORD_TYPES = [['all', 'Tümü'], ['wrong', 'Hatalılar'], ['v', 'Fiil'], ['n', 'İsim'], ['adj', 'Sıfat'], ['adv', 'Zarf'], ['phr v', 'Phrasal'], ['other', 'Bağlaç']];
+  const PAGE_SIZE = 20;
+  const TYPE_TR = { v: 'fiil', n: 'isim', adj: 'sıfat', adv: 'zarf', 'phr v': 'phrasal', conj: 'bağlaç', prep: 'edat' };
+  const wordsState = { q: '', type: 'all', sort: 'new', page: 1, hide: false };
+
   function viewAllWords() {
     const upto = todayDayNo();
-    const learned = PLAN.days.slice(0, upto).filter(d => d.set).map(d => ({ day: d.day, set: d.set }));
-    const rows = learned.flatMap(({ day, set }) => setWords(set).map(w => ({ ...w, day })));
-    const wrongList = Object.entries(progress.wrong).sort((a, b) => b[1] - a[1]).slice(0, 30);
-    $app.innerHTML = `<h1 class="page-title">Kelimelerim</h1>
-      <p class="muted">Bugüne kadar ${rows.length} kelime. Yanlış yaptıkların tekrar testinde öncelikli çıkar.</p>
-      ${wrongList.length ? `<a class="btn primary" href="#/practice" style="margin:6px 0 4px">Hatalarımı çalış (${Math.min(wrongList.length, 15)} kelime)</a>
-        <h2 class="section-title">En çok yanlış yaptıkların</h2><p class="tags">${wrongList.map(([w, c]) => `<span class="tag">${esc(w)} ×${c}</span>`).join('')}</p>` : ''}
-      <label for="q">Ara</label><input id="q" type="search" placeholder="kelime ya da Türkçe">
-      <table class="words"><thead><tr><th>Kelime</th><th>Türkçesi</th><th>Gün</th></tr></thead><tbody id="tb"></tbody></table>`;
-    const tb = document.getElementById('tb');
-    const render = (f = '') => {
-      const s = f.toLowerCase();
-      tb.innerHTML = rows.filter(r => !s || r.w.toLowerCase().includes(s) || r.m.toLowerCase().includes(s))
-        .map(r => `<tr><td><span class="w">${esc(r.w)}</span> <span class="ty">(${esc(r.t)})</span> <button type="button" class="say" data-say="${esc(r.w)}" aria-label="${esc(r.w)} sesli oku">${SPEAK_ICON}</button><br><span class="muted">${esc(r.k)}</span></td><td>${esc(r.m)}</td><td class="muted">${r.day}</td></tr>`).join('');
+    const rows = PLAN.days.slice(0, upto).filter(d => d.set)
+      .flatMap(d => setWords(d.set).map(w => ({ ...w, day: d.day, wrong: progress.wrong[w.w] || 0 })));
+    const wrongCount = rows.filter(r => r.wrong).length;
+    const counts = {
+      all: rows.length, wrong: wrongCount,
+      other: rows.filter(r => !['v', 'n', 'adj', 'adv', 'phr v'].includes(r.t)).length,
     };
+    ['v', 'n', 'adj', 'adv', 'phr v'].forEach(t => { counts[t] = rows.filter(r => r.t === t).length; });
+    const st = wordsState;
+
+    $app.innerHTML = `<h1 class="page-title">Kelimelerim</h1>
+      <div class="w-stats">
+        <div><b>${rows.length}</b><span>öğrenilen</span></div>
+        <div><b>${wrongCount}</b><span>hatalı</span></div>
+        <div><b>${PLAN.days.filter(d => d.set).reduce((s, d) => s + setWords(d.set).length, 0)}</b><span>programda</span></div>
+      </div>
+      ${wrongCount ? `<a class="btn primary block" href="#/practice">Hatalarımı çalış</a>` : ''}
+      <div class="w-tools">
+        <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="q" type="search" placeholder="Kelime ya da Türkçesi" value="${esc(st.q)}" aria-label="Kelimelerde ara" autocomplete="off"></div>
+        <div class="chips scroll" role="group" aria-label="Kelime türü">
+          ${WORD_TYPES.filter(([k]) => k === 'all' || counts[k]).map(([k, l]) => `<button type="button" class="chip" data-type="${k}" aria-pressed="${st.type === k}">${l}<small>${counts[k]}</small></button>`).join('')}
+        </div>
+        <div class="w-bar">
+          <label class="w-sort">Sırala
+            <select id="sort">
+              <option value="new" ${st.sort === 'new' ? 'selected' : ''}>En yeni</option>
+              <option value="old" ${st.sort === 'old' ? 'selected' : ''}>En eski</option>
+              <option value="az" ${st.sort === 'az' ? 'selected' : ''}>A → Z</option>
+              <option value="wrong" ${st.sort === 'wrong' ? 'selected' : ''}>En çok hata</option>
+            </select>
+          </label>
+          <label class="w-hide"><input type="checkbox" id="hideTr" ${st.hide ? 'checked' : ''}> Türkçeyi gizle</label>
+        </div>
+      </div>
+      <p class="w-count muted" id="wcount" aria-live="polite"></p>
+      <ul class="w-list" id="wl"></ul>
+      <nav class="pager" id="pager" aria-label="Sayfalar"></nav>`;
+
+    const $list = document.getElementById('wl'), $pager = document.getElementById('pager'), $count = document.getElementById('wcount');
+    const norm = s => s.toLocaleLowerCase('tr');
+
+    const filtered = () => {
+      const s = norm(st.q.trim());
+      let out = rows.filter(r =>
+        (st.type === 'all' || (st.type === 'wrong' ? r.wrong : st.type === 'other' ? !['v', 'n', 'adj', 'adv', 'phr v'].includes(r.t) : r.t === st.type)) &&
+        (!s || norm(r.w).includes(s) || norm(r.m).includes(s) || norm(r.k).includes(s)));
+      const by = {
+        new: (x, y) => y.day - x.day, old: (x, y) => x.day - y.day,
+        az: (x, y) => x.w.localeCompare(y.w, 'en'), wrong: (x, y) => y.wrong - x.wrong || y.day - x.day,
+      }[st.sort];
+      return out.sort(by);
+    };
+
+    const pageList = (cur, total) => {
+      if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+      const set = new Set([1, total, cur, cur - 1, cur + 1]);
+      if (cur <= 3) [2, 3, 4].forEach(x => set.add(x));
+      if (cur >= total - 2) [total - 1, total - 2, total - 3].forEach(x => set.add(x));
+      const arr = [...set].filter(x => x >= 1 && x <= total).sort((x, y) => x - y);
+      const out = [];
+      arr.forEach((x, i) => { if (i && x - arr[i - 1] > 1) out.push('…'); out.push(x); });
+      return out;
+    };
+
+    const render = (scroll = false) => {
+      const list = filtered();
+      const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      st.page = Math.min(Math.max(st.page, 1), pages);
+      const from = (st.page - 1) * PAGE_SIZE;
+      const slice = list.slice(from, from + PAGE_SIZE);
+      $count.textContent = list.length ? `${from + 1}–${from + slice.length} / ${list.length} kelime` : '';
+      $list.classList.toggle('hide-tr', st.hide);
+      $list.innerHTML = slice.length ? slice.map(r => `<li class="w-item">
+          <div class="w-main">
+            <div class="w-word"><b>${esc(r.w)}</b><span class="w-type">${esc(TYPE_TR[r.t] || r.t)}</span>${r.wrong ? `<span class="w-wrong" title="${r.wrong} kez yanlış">${r.wrong}×</span>` : ''}</div>
+            <div class="w-k">${esc(r.k)}</div>
+          </div>
+          <div class="w-side">
+            <span class="w-tr" tabindex="0">${esc(r.m)}</span>
+            <span class="w-day">Gün ${r.day}</span>
+          </div>
+          <button type="button" class="say" data-say="${esc(r.w)}" aria-label="${esc(r.w)} sesli oku">${SPEAK_ICON}</button>
+        </li>`).join('')
+        : `<li class="w-empty">${st.q ? `“${esc(st.q)}” için sonuç yok. Aramayı kısaltmayı ya da başka bir türü seçmeyi dene.` : 'Bu filtrede kelime yok.'}</li>`;
+      $pager.innerHTML = pages > 1 ? `
+        <button type="button" class="pg nav" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Önceki sayfa">‹</button>
+        ${pageList(st.page, pages).map(x => x === '…' ? '<span class="pg gap" aria-hidden="true">…</span>'
+          : `<button type="button" class="pg" data-p="${x}" ${x === st.page ? 'aria-current="page"' : ''} aria-label="Sayfa ${x}">${x}</button>`).join('')}
+        <button type="button" class="pg nav" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Sonraki sayfa">›</button>` : '';
+      if (scroll) document.querySelector('.w-tools').scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' });
+    };
+
+    let t = null;
+    document.getElementById('q').addEventListener('input', e => {
+      clearTimeout(t);
+      t = setTimeout(() => { st.q = e.target.value; st.page = 1; render(); }, 120);
+    });
+    $app.querySelectorAll('.chip[data-type]').forEach(c => c.addEventListener('click', () => {
+      st.type = c.dataset.type; st.page = 1;
+      $app.querySelectorAll('.chip[data-type]').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+      render();
+    }));
+    document.getElementById('sort').addEventListener('change', e => { st.sort = e.target.value; st.page = 1; render(); });
+    document.getElementById('hideTr').addEventListener('change', e => { st.hide = e.target.checked; render(); });
+    $pager.addEventListener('click', e => {
+      const b = e.target.closest('button[data-p]');
+      if (!b || b.disabled) return;
+      st.page = +b.dataset.p; render(true);
+    });
+    $list.addEventListener('click', e => { const tr = e.target.closest('.w-tr'); if (tr && st.hide) tr.classList.toggle('show'); });
     render();
-    document.getElementById('q').addEventListener('input', e => render(e.target.value));
   }
 
   // ---------- sesli okuma ----------
